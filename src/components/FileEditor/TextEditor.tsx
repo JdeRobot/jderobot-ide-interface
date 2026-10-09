@@ -7,9 +7,13 @@ import { useTheme } from "Utils";
 import { monacoEditorSnippet } from "./extras";
 import { initWebSocketAndStartClient } from "./lsp-client";
 // import { toSocket, WebSocketMessageReader, WebSocketMessageWriter } from 'vscode-ws-jsonrpc';
+<<<<<<< HEAD
 import { initialize } from '@codingame/monaco-vscode-api';
 import getLanguagesServiceOverride from "@codingame/monaco-vscode-languages-service-override";
 import "vscode/localExtensionHost";
+=======
+
+>>>>>>> 6c9890eb (Start lsp support)
 
 const pylint_error: string[] = ["E0401", "E1101"];
 const pylint_warning: string[] = ["W0611"];
