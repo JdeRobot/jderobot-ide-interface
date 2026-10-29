@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 [13:31:11.003] [INFO] storybook v10.4.6
 [13:31:11.166] [DEBUG] Getting package.json info for /home/javizqh/jderobot/jderobot-ide-interface/package.json...
@@ -26,3 +27,50 @@ Run Storybook with --debug-webpack for more information.[39m
 [13:31:18.048] [WARN] Broken build, fix the error above.
 You may need to refresh the browser.
 >>>>>>> 3a85a3c (Add more support)
+=======
+[09:47:49.542] [INFO] storybook v10.6.2
+[09:47:49.702] [DEBUG] Getting package.json info for /home/javizqh/jderobot/jderobot-ide-interface/package.json...
+[09:47:49.704] [WARN] You are currently using Storybook [1m10.6.2[22m but you have packages which are incompatible with it:
+
+- @storybook/addon-essentials@8.6.14 which depends on 8.6.14
+ Repo: https://github.com/storybookjs/storybook/tree/next/code/addons/essentials
+- @storybook/addon-interactions@8.6.14 which depends on 8.6.14
+ Repo: https://github.com/storybookjs/storybook/tree/next/code/addons/interactions
+
+Please consider updating your packages or contacting the maintainers for compatibility details.
+
+For more details on compatibility guidance, see:
+https://github.com/storybookjs/storybook/issues/32836
+[09:47:49.970] [INFO] Starting...
+[09:47:49.986] [DEBUG] readDependencyManifest: could not resolve "vite-plugin-graphql-loader"
+[09:47:49.987] [WARN] No story files found for the specified pattern: [34msrc/**/*.mdx[39m
+[09:47:50.075] [DEBUG] Starting preview..
+[09:47:50.121] [WARN] 🚨 Unable to index ./stories/Monaco.stories.tsx:
+  NoMetaError: CSF: missing default export /home/javizqh/jderobot/jderobot-ide-interface/stories/Monaco.stories.tsx (line 1, col 0)
+
+More info: https://storybook.js.org/docs/writing-stories?ref=error#default-export
+    at CsfFile.parse (file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/_node-chunks/chunk-RFQS5KZR.js:545:13)
+    at Object.createIndex (file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/presets/common-preset.js:2232:154)
+    at async _StoryIndexGenerator.extractStories (file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/index.js:16873:23)
+    at async file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/index.js:16794:39
+    at async Promise.all (index 1)
+    at async Promise.all (index 1)
+    at async _StoryIndexGenerator.updateExtracted (file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/index.js:16782:5)
+    at async _StoryIndexGenerator.ensureExtracted (file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/index.js:16817:5)
+    at async _StoryIndexGenerator.initialize (file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/index.js:16778:5)
+    at async file:///home/javizqh/jderobot/jderobot-ide-interface/node_modules/storybook/dist/core-server/presets/common-preset.js:2347:10
+[09:47:50.123] [ERROR] Failed to build the preview
+[09:47:50.125] [ERROR] Error: Unable to index ./stories/Monaco.stories.tsx
+    at _StoryIndexGenerator.getIndexAndStats (file://./node_modules/storybook/dist/core-server/index.js:17054:15)
+    at async _StoryIndexGenerator.getIndex (file://./node_modules/storybook/dist/core-server/index.js:17043:13)
+    at async BasicMinimalPluginContext.config (file://./node_modules/@storybook/builder-vite/dist/_node-chunks/chunk-BJKSML5X.js:188:19)
+    at async runConfigHook (file://./node_modules/vite/dist/node/chunks/node.js:38160:15)
+    at async resolveConfig (file://./node_modules/vite/dist/node/chunks/node.js:37567:11)
+    at async _createServer (file://./node_modules/vite/dist/node/chunks/node.js:24830:65)
+    at async Module.start (file://./node_modules/@storybook/builder-vite/dist/index.js:1801:17)
+    at async storybookDevServer (file://./node_modules/storybook/dist/core-server/index.js:8583:59)
+    at async buildOrThrow (file://./node_modules/storybook/dist/core-server/index.js:7269:12)
+    at async buildDevStandalone (file://./node_modules/storybook/dist/core-server/index.js:9545:41)
+[09:47:50.125] [WARN] Broken build, fix the error above.
+You may need to refresh the browser.
+>>>>>>> 85202ff (Continue work)
