@@ -162,9 +162,43 @@ const ViewersContainer = ({
     };
   }, []);
 
+  useEffect(() => {
+    setVisibility(viewers.map(viewer => viewer.active))
+    setTool(getDefaultToggle(viewers))
+  }, [viewers]);
+
+
   const changeToolInGroup = (e: any) => {
     setTool(e.detail.tool);
   };
+
+  const getDefaultToggle = (viewers: ViewersEntry[]) => {
+    let toggleGroup: string | undefined = undefined;
+    const groups: string[] = [];
+
+    for (let index = 0; index < viewers.length; index++) {
+      const element = viewers[index];
+      if (element.group !== undefined) {
+        if (groups.includes(element.group)) {
+          toggleGroup = element.group;
+        } else {
+          groups.push(element.group);
+        }
+      }
+    }
+
+    if (toggleGroup === undefined) {
+      return undefined
+    }
+
+    for (let index = 0; index < viewers.length; index++) {
+      const element = viewers[index];
+      if (element.group === toggleGroup) {
+        return element.name;
+      }
+    }
+    return undefined
+  }
 
   const toggleVisibility = (index: number) => {
     viewers[index].activate(!visibility[index]);

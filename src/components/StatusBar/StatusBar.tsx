@@ -141,14 +141,18 @@ const DefaultWorldSelector = ({
   api: ExtraApi;
   baseWorld?: string;
 }) => {
-  const { warning, error } = useError();
   const [world, setWorld] = useState<string | undefined>(
     commsManager?.getWorld(),
   );
+  const theme = useTheme();
 
   const [worldList, setWorldList] = useState<string[]>([]);
-  const wrnMsg =
-    "Failed to connect with the Robotics Backend. Please make sure it is connected.";
+
+  const text = contrastSelector(
+    theme.palette.text,
+    theme.palette.darkText,
+    theme.palette.primary,
+  );
 
   const resetWorld = (e: any) => {
     if (e.detail.state == states.IDLE) {
@@ -179,109 +183,44 @@ const DefaultWorldSelector = ({
     get_world_list();
   }, [project]);
 
-  useEffect(() => {
-    if (baseWorld !== undefined) {
-      selectWorld(baseWorld);
-    }
-  }, [baseWorld]);
-
-  const terminateWorld = async () => {
-    if (!commsManager) {
-      warning(wrnMsg);
-      return;
-    }
-    // Down the RB ladder
-    await commsManager.terminateApplication();
-    await commsManager.terminateTools();
-    await commsManager.terminateWorld();
-  };
-
-  const launchWorld = async (world: string) => {
-    if (!commsManager) {
-      warning(wrnMsg);
-      return;
-    }
-
-    if (project === "") {
-      error("Failed to find the current project name.");
-      return;
-    }
-
-    const worldConfig = await api.worlds.get_config(project, world);
-
-    const tools = worldConfig.tools;
-    const scene_config = worldConfig.scene;
-    const robot_config = worldConfig.robot;
-
-    const world_config = {
-      name: world,
-      scene: scene_config,
-      robot: robot_config,
-    };
-
-    await commsManager.launchWorld(world_config);
-    console.log("RB world launched!");
-    await commsManager.prepareTools(tools, worldConfig.tools_config);
-    console.log("Tools ready!");
-  };
-
-  const selectWorld = async (worldName: string) => {
-    console.log(worldName);
-
-    try {
-      // Launch if new world selected
-      if (worldName !== world) {
-        if (world) await api.worlds.list(project);
-        if (world) await terminateWorld();
-        await launchWorld(worldName);
-        console.log("Launch world successful");
-      }
-    } catch (e: unknown) {
-      if (e instanceof Error) {
-        console.error("Unable to retrieve world config: " + e.message);
-        error("Unable to retrieve world config: " + e.message);
-      }
-    }
-  };
-
-  const checkManager = () => {
-    if (commsManager === null || commsManager.getState() === "idle") {
-      const msg =
-        "The Robotics Backend is disconnected. Make sure to connect by clicking on the button at the top right corner.";
-      error(msg);
-      throw Error(msg);
-    }
-  };
-
   return (
-    <DropdownStatusBar
-      id="world-selector"
-      title="world Selector"
-      width={300}
-      baseHeight={24}
-      down={false}
-      setter={selectWorld}
-      onOpen={checkManager}
-      possibleValues={worldList}
+    <StyledStatusBarEntry
+      id="world-active"
+      title="Active world"
+      text={text}
     >
       <label>
         {world
           ? `World: ${world}`
           : worldList.length === 0
             ? `No worlds to select`
-            : "Click to select world"}
+            : "No world selected"}
       </label>
-    </DropdownStatusBar>
+    </StyledStatusBarEntry>
   );
 };
 
 const DefaultToolsSelector = ({ tools }: { tools: ViewersEntry[] }) => {
   const [tool, setTool] = useState<string | undefined>(undefined);
+  const theme = useTheme();
 
-  const selectTools = (newTool: string) => {
-    setTool(newTool);
-    publish("changeToolGroup", { tool: newTool });
+  const text = contrastSelector(
+    theme.palette.text,
+    theme.palette.darkText,
+    theme.palette.primary,
+  );
+
+  const selectTools = (e: any) => {
+    setTool(e.detail.tool);
   };
+
+  useEffect(() => {
+    subscribe("changeToolGroup", selectTools);
+
+    return () => {
+      unsubscribe("changeToolGroup", () => { });
+    };
+  }, []);
 
   let toggleGroup = undefined;
   const groups: string[] = [];
@@ -309,22 +248,17 @@ const DefaultToolsSelector = ({ tools }: { tools: ViewersEntry[] }) => {
   }
 
   return (
-    <DropdownStatusBar
-      id="tools-selector"
-      title="Tools Selector"
-      width={300}
-      baseHeight={24}
-      down={false}
-      setter={selectTools}
-      onOpen={() => {}}
-      possibleValues={toggles}
-    >
+      <StyledStatusBarEntry
+        id="tools-toggle-active"
+        title="Active toggleable tool"
+        text={text}
+      >
       <label>
         {toggles.length > 1
           ? `Tool: ${tool ? tool : toggles[0]}`
           : `No tools to select`}
       </label>
-    </DropdownStatusBar>
+    </StyledStatusBarEntry>
   );
 };
 
