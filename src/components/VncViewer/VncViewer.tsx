@@ -50,7 +50,7 @@ const VncViewer = ({
     subscribe("CommsManagerStateChange", updateState);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => { });
+      unsubscribe("CommsManagerStateChange", updateState);
     };
   }, []);
 
