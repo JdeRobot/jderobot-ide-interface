@@ -74,7 +74,7 @@ const StatusBar = ({
     subscribe("CommsManagerStateChange", updateState);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => {});
+      unsubscribe("CommsManagerStateChange", updateState);
     };
   }, []);
 
@@ -164,7 +164,7 @@ const DefaultWorldSelector = ({
     subscribe("CommsManagerStateChange", resetWorld);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => {});
+      unsubscribe("CommsManagerStateChange", resetWorld);
     };
   }, []);
 
@@ -296,7 +296,7 @@ export const StatusBarCustomWorldSelector = ({
     subscribe("CommsManagerStateChange", resetWorld);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => {});
+      unsubscribe("CommsManagerStateChange", resetWorld);
     };
   }, []);
 
