@@ -9,7 +9,7 @@ import {
   useOptions,
   useTheme,
 } from "Utils";
-import { Entry, AccentColorEventData } from "Types";
+import { Entry, AccentColorEventData, ExplorerEntry } from "Types";
 import {
   StyledExplorerItem,
   StyledExplorerItemContainer,
@@ -24,6 +24,8 @@ function TreeNode({
   handleFileClick,
   handleFolderClick,
   menuProps,
+  readOnly,
+  icon,
 }: {
   node: Entry;
   depth: number;
@@ -31,6 +33,8 @@ function TreeNode({
   handleFileClick: Function;
   handleFolderClick: Function;
   menuProps: ContextMenuProps;
+  readOnly?: boolean;
+  icon?: ExplorerEntry["icon"];
 }) {
   const theme = useTheme();
   const [isCollapsed, setCollapsed] = useState<boolean>(false);
@@ -89,7 +93,9 @@ function TreeNode({
         roundness={theme.roundness}
         onClick={() => handleClick()}
         onContextMenu={(e) => {
-          menuProps.showMoreActionsMenu(e, node);
+          if (!readOnly) {
+            menuProps.showMoreActionsMenu(e, node);
+          }
         }}
       >
         <StyledExplorerItem color={text} depth={depth}>
@@ -98,17 +104,20 @@ function TreeNode({
             is_collapsed={isCollapsed}
             group={node.group}
             color={text}
+            custom={icon?.(node, isCollapsed)}
           />
           <label>{node.name}</label>
-          <StyledExtraIcon
-            id="explorer-action-button"
-            title="More"
-            onClick={(e) => {
-              menuProps.showMoreActionsMenu(e, node);
-            }}
-          >
-            <ActionIcon htmlColor={text} />
-          </StyledExtraIcon>
+          {!readOnly && (
+            <StyledExtraIcon
+              id="explorer-action-button"
+              title="More"
+              onClick={(e) => {
+                menuProps.showMoreActionsMenu(e, node);
+              }}
+            >
+              <ActionIcon htmlColor={text} />
+            </StyledExtraIcon>
+          )}
           {/* {settings.explorer?.showAccentColors && (
             <StyledExplorerAccent color={accentColor ? accentColor : "none"} />
           )} */}
@@ -124,6 +133,8 @@ function TreeNode({
             handleFileClick={handleFileClick}
             handleFolderClick={handleFolderClick}
             menuProps={menuProps}
+            readOnly={readOnly}
+            icon={icon}
           />
         ))}
     </>

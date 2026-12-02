@@ -325,6 +325,10 @@ const FileEditor = ({
     }
   };
 
+  const showDefaultButtons = !extraEditors.some(
+    (editor) => editor.language === language && editor.hideDefaultButtons,
+  );
+
   const handleZoomIn = () => {
     changeZoomLevel((prevZoom) => prevZoom + 1);
   };
@@ -358,7 +362,7 @@ const FileEditor = ({
         style={{ gridArea: "header" }}
       >
         <StyledButtonsContainer color={theme.palette?.secondary}>
-          {!options?.editor?.notShowSave && (
+          {showDefaultButtons && !options?.editor?.notShowSave && (
             <>
               {hasUnsavedChanges && (
                 <StyledChangeIndicator
@@ -375,27 +379,31 @@ const FileEditor = ({
               </MenuButton>
             </>
           )}
-          <MenuButtonStroke
-            id="zoom-in-button"
-            onClick={handleZoomIn}
-            title="Increase Zoom"
-          >
-            <PlusIcon htmlColor={iconColor} />
-          </MenuButtonStroke>
-          <MenuButtonStroke
-            id="zoom-out-button"
-            title="Decrease Zoom"
-            onClick={handleZoomOut}
-          >
-            <ZoomOutIcon htmlColor={iconColor} />
-          </MenuButtonStroke>
-          <MenuButton
-            id="keybinds-button"
-            title="Keybinds Info"
-            onClick={() => openKeybindsModal(true)}
-          >
-            <KeyboardIcon htmlColor={iconColor} />
-          </MenuButton>
+          {showDefaultButtons && (
+            <>
+              <MenuButtonStroke
+                id="zoom-in-button"
+                onClick={handleZoomIn}
+                title="Increase Zoom"
+              >
+                <PlusIcon htmlColor={iconColor} />
+              </MenuButtonStroke>
+              <MenuButtonStroke
+                id="zoom-out-button"
+                title="Decrease Zoom"
+                onClick={handleZoomOut}
+              >
+                <ZoomOutIcon htmlColor={iconColor} />
+              </MenuButtonStroke>
+              <MenuButton
+                id="keybinds-button"
+                title="Keybinds Info"
+                onClick={() => openKeybindsModal(true)}
+              >
+                <KeyboardIcon htmlColor={iconColor} />
+              </MenuButton>
+            </>
+          )}
           {(() => {
             for (const editor of extraEditors) {
               if (editor.language === language) {

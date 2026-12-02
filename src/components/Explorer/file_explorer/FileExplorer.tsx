@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import TreeNode from "./TreeNode";
 import MoreActionsMenu, { ContextMenuProps } from "./MoreActionsMenu";
-import { Entry } from "Types";
+import { Entry, ExplorerEntry } from "Types";
 import { StyledSidebarEntryContainer } from "./FileExplorer.styles";
 import { useTheme } from "Utils";
 
@@ -18,6 +18,8 @@ const FileExplorer = ({
   onUpload,
   onDownload,
   onRename,
+  readOnly,
+  icon,
 }: {
   setCurrentFile: Function;
   currentFile?: Entry;
@@ -31,6 +33,8 @@ const FileExplorer = ({
   onUpload: Function;
   onDownload: Function;
   onRename: Function;
+  readOnly?: boolean;
+  icon?: ExplorerEntry["icon"];
 }) => {
   const [showMenu, setShowMenu] = useState<boolean>(false);
   const [menuFile, setMenuFile] = useState<Entry | undefined>(undefined);
@@ -78,9 +82,11 @@ const FileExplorer = ({
             handleFileClick={handleFileClick}
             handleFolderClick={handleFolderClick}
             menuProps={MenuProps}
+            readOnly={readOnly}
+            icon={icon}
           />
         ))}
-        {showMenu && (
+        {showMenu && !readOnly && (
           <MoreActionsMenu
             menuProps={MenuProps}
             onDelete={onDelete}

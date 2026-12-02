@@ -2,6 +2,10 @@ import { JSX } from "react";
 
 export interface ExplorerEntry {
     name: string;
+    // Only lets the user open entries, without file or folder actions
+    readOnly?: boolean;
+    // Icon of an entry in place of the default file or folder one
+    icon?(entry: Entry, collapsed: boolean): JSX.Element | undefined;
     list(project: string): Promise<string>;
     file: {
         create(project: string, location: string, name: string): Promise<void>;
@@ -72,6 +76,8 @@ export interface EditorsEntry {
     name: string;
     language: string;
     trigger: { group: string; extension: string }[];
+    // Hide save, zoom and keybinds for editors that do not use them
+    hideDefaultButtons?: boolean;
 }
 
 export type Layout = "only-editor" | "only-viewers" | "both";

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { JSX } from "react";
 import {
   ClosedArrowIcon,
   OpenArrowIcon,
@@ -13,12 +13,35 @@ function FileIcon({
   is_collapsed,
   group,
   color,
+  custom,
 }: {
   is_dir: boolean;
   is_collapsed: boolean;
   group: string;
   color?: string;
+  custom?: JSX.Element;
 }) {
+  // An explorer may choose its own icons, folders keep their arrow.
+  // They take the text colour unless they bring one
+  if (custom !== undefined) {
+    custom = React.cloneElement(custom, {
+      htmlColor: custom.props.htmlColor ?? color,
+    });
+    if (!is_dir) {
+      return custom;
+    }
+    return (
+      <>
+        {is_collapsed ? (
+          <ClosedArrowIcon htmlColor={color} />
+        ) : (
+          <OpenArrowIcon htmlColor={color} />
+        )}
+        {custom}
+      </>
+    );
+  }
+
   let returnVal = (
     <>
       <BaseFileIcon htmlColor={color} />

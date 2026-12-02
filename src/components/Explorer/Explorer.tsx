@@ -430,27 +430,31 @@ const Explorer = ({
     <StyledSidebarContainer id={api.name}>
       <StyledSidebarEntry bgColor={theme.palette.primary}>
         <StyledSidebarEntryMenu bgColor={theme.palette.primary}>
-          <MenuButton
-            id="new-file-button"
-            onClick={() => handleCreateFile(undefined)}
-            title="Create a new file"
-          >
-            <AddIcon htmlColor={iconColor} />
-          </MenuButton>
-          <MenuButtonStroke
-            id="new-folder-button"
-            onClick={() => handleCreateFolder(undefined)}
-            title="Create a new folder"
-          >
-            <AddFolderIcon htmlColor={iconColor} />
-          </MenuButtonStroke>
-          <MenuButtonStroke
-            id="upload-button"
-            onClick={() => handleUpload()}
-            title="Upload new files"
-          >
-            <UploadIcon htmlColor={iconColor} />
-          </MenuButtonStroke>
+          {!api.readOnly && (
+            <>
+              <MenuButton
+                id="new-file-button"
+                onClick={() => handleCreateFile(undefined)}
+                title="Create a new file"
+              >
+                <AddIcon htmlColor={iconColor} />
+              </MenuButton>
+              <MenuButtonStroke
+                id="new-folder-button"
+                onClick={() => handleCreateFolder(undefined)}
+                title="Create a new folder"
+              >
+                <AddFolderIcon htmlColor={iconColor} />
+              </MenuButtonStroke>
+              <MenuButtonStroke
+                id="upload-button"
+                onClick={() => handleUpload()}
+                title="Upload new files"
+              >
+                <UploadIcon htmlColor={iconColor} />
+              </MenuButtonStroke>
+            </>
+          )}
           <MenuButtonStroke
             id="refresh-explorer-button"
             onClick={() => fetchFileList()}
@@ -459,7 +463,7 @@ const Explorer = ({
             <ResetIcon htmlColor={iconColor} />
           </MenuButtonStroke>
           <div style={{ marginLeft: "auto" }} />
-          {currentFile && (
+          {currentFile && !api.readOnly && (
             <>
               <MenuButtonStroke
                 id="rename-file-button"
@@ -491,6 +495,8 @@ const Explorer = ({
           onUpload={handleUpload}
           onDownload={handleDownload}
           onRename={handleRename}
+          readOnly={api.readOnly}
+          icon={api.icon}
         />
       </StyledSidebarEntry>
       {api.modals?.createFile ? (
