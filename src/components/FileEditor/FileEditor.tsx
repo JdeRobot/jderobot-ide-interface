@@ -117,26 +117,31 @@ const FileEditor = ({
   };
 
   useEffect(() => {
-    subscribe("autoSave", async () => {
+    // The same functions are needed to unsubscribe, or the listeners of an
+    // unmounted editor would keep saving its old content
+    const onAutoSave = async () => {
       if (autosave) {
         await autoSave();
         publish("autoSaveCompleted");
       }
-    });
+    };
+    const onUploadOnlyCode = (e: any) => {
+      setFileContent(e.detail.code);
+    };
+
+    subscribe("autoSave", onAutoSave);
 
     if (options?.editor?.onlyOneFile) {
-      subscribe("uploadOnlyCode", (e: any) => {
-        setFileContent(e.detail.code);
-      });
+      subscribe("uploadOnlyCode", onUploadOnlyCode);
     }
 
     subscribe("resetFileContents", resetFileContents);
 
     return () => {
-      unsubscribe("autoSave", () => {});
-      unsubscribe("resetFileContents", () => {});
+      unsubscribe("autoSave", onAutoSave);
+      unsubscribe("resetFileContents", resetFileContents);
       if (options?.editor?.onlyOneFile) {
-        unsubscribe("uploadOnlyCode", () => {});
+        unsubscribe("uploadOnlyCode", onUploadOnlyCode);
       }
       if (autosave) {
         autoSave();
