@@ -22,3 +22,22 @@ export type {
   TimelineComparisonEntry,
   TimelineEntry,
 } from "./theory";
+export type {
+  ChallengeSlide,
+  Check,
+  CheckResult,
+  FinishSlide,
+  LiveData,
+  MachineEdge,
+  MachineState,
+  Question,
+  Runner,
+  Sample,
+  Slide,
+  SlideContext,
+  StateMachine,
+  TheoryUnit,
+  Transition,
+  UnitSummary,
+  Visual,
+} from "./theoryUnit";
