@@ -40,6 +40,7 @@ export type IdeInternalContextStates = {
   world?: string;
   layout: Layout;
   loading: boolean;
+  drivers: string[];
   toggleTool?: string;
   openFile?: Entry;
   runningFile?: {file:Entry, content:JSZip};

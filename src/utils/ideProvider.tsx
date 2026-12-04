@@ -18,6 +18,7 @@ enum IdeContextActions {
   FILE_CHANGE = "file_change",
   FILE_EXECUTE = "file_execute",
   TOGGLE_TOOL = "toggle_tool",
+  CHANGE_DRIVERS = "changed_drivers",
 }
 
 interface IdeContextAction {
@@ -26,10 +27,11 @@ interface IdeContextAction {
   world?: string;
   availableWorlds?: string[];
   layout?: Layout;
-  toggleTool?: string; 
+  drivers?: string[];
+  toggleTool?: string;
   user?: string;
   file?: Entry;
-  runningContent?:JSZip;
+  runningContent?: JSZip;
 }
 
 function reducer(state: IdeFullContextStates, action: IdeContextAction) {
@@ -44,6 +46,12 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
       return {
         ...state,
         toggleTool: action.toggleTool,
+      };
+    }
+    case IdeContextActions.CHANGE_DRIVERS: {
+      return {
+        ...state,
+        drivers: action.drivers ?? [],
       };
     }
     case IdeContextActions.USER_CHANGE: {
@@ -98,7 +106,7 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
     case IdeContextActions.FILE_EXECUTE: {
       return {
         ...state,
-        runningFile: {file: state.openFile, content:action.runningContent},
+        runningFile: { file: state.openFile, content: action.runningContent },
       };
     }
   }
@@ -110,12 +118,12 @@ const initialState: IdeFullContextStates = {
   availableWorlds: [],
   layout: "both",
   manager: null,
+  drivers: []
 };
 
 interface IdeProviderProps {
   id: string;
   name: string;
-  toolList: string[];
   managerAddress: string;
   supportedLangEntrypoints: string[];
   extraEntrypoints: string[];
@@ -124,32 +132,31 @@ interface IdeProviderProps {
   };
   listWorlds: (project: string) => Promise<string[]>;
   connectExtra: () => void;
-  useTools: (manager: CommsManager | null, tools: string[]) => ViewersEntry[];
-  getUserZip: (id: string, entrypoint:Entry, user?: string) => Promise<JSZip>;
-  getExtraZip: (id: string, entrypoint:Entry, language?: string) => Promise<JSZip>;
-  getWorldConfig: (id:string, world: string) => Promise<void>;
+  useTools: (manager: CommsManager | null, drivers: string[]) => ViewersEntry[];
+  getUserZip: (id: string, entrypoint: Entry, user?: string) => Promise<JSZip>;
+  getExtraZip: (id: string, entrypoint: Entry, language?: string) => Promise<JSZip>;
+  getWorldConfig: (id: string, world: string) => Promise<any>;
   children?: React.ReactNode;
 }
 
 export const IdeProvider = ({
   id,
   name,
-  toolList,
   managerAddress,
   extraEntrypoints,
   supportedLangEntrypoints,
+  analytics,
   listWorlds,
   connectExtra,
   useTools,
   getUserZip,
   getExtraZip,
   getWorldConfig,
-  analytics,
   children,
 }: IdeProviderProps) => {
   const { warning, error } = useError();
   const [ideState, dispatch] = useReducer(reducer, initialState);
-  const tools = useTools(ideState.manager, toolList)
+  const tools = useTools(ideState.manager, ideState.drivers)
   const toggleTools = getToolsUtils(tools)
 
   const isCodeUpdatedRef = useRef<boolean>(false);
@@ -210,7 +217,7 @@ export const IdeProvider = ({
     if (ideState.manager) {
       const world = ideState.manager.getWorld()
       console.log("Change World", world);
-      dispatch({ type: IdeContextActions.WORLD_CHANGE, world});
+      dispatch({ type: IdeContextActions.WORLD_CHANGE, world });
     }
   }, [ideState.manager.getWorld()]);
 
@@ -242,7 +249,7 @@ export const IdeProvider = ({
     }
   };
 
-  const executionAnalytics = (event:string) => {
+  const executionAnalytics = (event: string) => {
     if (analytics?.execution !== undefined) {
       analytics.execution(id, event);
     }
@@ -344,7 +351,7 @@ export const IdeProvider = ({
 
     await manager.launchWorld(config.world);
     console.log("RB world launched!");
-    setTools(config.drivers)
+    dispatch({ type: IdeContextActions.CHANGE_DRIVERS, drivers: config.drivers });
     await manager.prepareTools(config.tools, config.tools_config);
     console.log("Tools ready!");
   };
@@ -545,7 +552,7 @@ export const IdeProvider = ({
         availableWorlds: ideState.availableWorlds,
         manager: ideState.manager,
         connect: connectWithRetry,
-        file: {set: setFile},
+        file: { set: setFile },
         world: { set: setWorld, resource: ideState.world },
         layout: { set: setLayout, resource: ideState.layout },
         user: { set: setUser, resource: ideState.user },
