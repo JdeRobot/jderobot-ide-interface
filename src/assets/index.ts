@@ -1,6 +1,6 @@
 /// <reference types="vite-plugin-svgr/client" />
-import SplashIcon from './logo_jderobot.svg?react';
-import MonocolorSplashIcon from './logo_jderobot_monocolor.svg?react';
+import SplashIcon from "./logo_jderobot.svg?react";
+import MonocolorSplashIcon from "./logo_jderobot_monocolor.svg?react";
 export { MonocolorSplashIcon, SplashIcon };
 // export { ReactComponent as KeyboardIcon } from "./keyboard.svg";
 export { default as ActionFileIcon } from "@mui/icons-material/AccountTreeRounded";
@@ -23,4 +23,3 @@ export { default as ResetIcon } from "@mui/icons-material/SyncRounded";
 export { default as ZoomOutIcon } from "@mui/icons-material/TextDecreaseRounded";
 export { default as PlusIcon } from "@mui/icons-material/TextIncreaseRounded";
 export { default as UploadIcon } from "@mui/icons-material/UploadRounded";
-
