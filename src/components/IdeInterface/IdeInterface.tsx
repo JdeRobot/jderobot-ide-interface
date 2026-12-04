@@ -4,7 +4,7 @@ import { JSX, useEffect, useState } from "react";
 
 import { Button, Explorer, FileEditor, StatusBar, StyledButtonsContainer } from "Components";
 import { EditorsEntry, Entry, ExplorerEntry, ExtraSnippets, Layout, Options, ViewersEntry } from "Types";
-import { OptionsProvider, publish, subscribe, unsubscribe, useTheme } from "Utils";
+import { OptionsProvider, publish, useIDE, useTheme } from "Utils";
 
 import { ExtraApi, StatusBarComponents } from "Types";
 import { Group, useDefaultLayout } from "react-resizable-panels";
@@ -58,6 +58,7 @@ const IdeInterface = ({
   onCodeChange,
 }: IdeInterfaceProps) => {
   const theme = useTheme();
+  const IDE = useIDE();
   const [currentFile, setCurrentFile] = useState<Entry | undefined>(baseFile);
 
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
@@ -75,6 +76,7 @@ const IdeInterface = ({
 
   useEffect(() => {
     publish("currentFile", { file: currentFile });
+    IDE.file.set(currentFile)
   }, [currentFile]);
 
   if (splashIcon === undefined) {
@@ -152,53 +154,12 @@ const ViewersContainer = ({
   layout: Layout;
 }) => {
   const theme = useTheme();
+  const IDE = useIDE();
   const [visibility, setVisibility] = useState<boolean[]>(viewers.map(viewer => viewer.active));
 
   useEffect(() => {
-    subscribe("changeToolGroup", changeToolInGroup);
-
-    return () => {
-      unsubscribe("changeToolGroup", () => { });
-    };
-  }, []);
-
-  useEffect(() => {
     setVisibility(viewers.map(viewer => viewer.active))
-    setTool(getDefaultToggle(viewers))
   }, [viewers]);
-
-
-  const changeToolInGroup = (e: any) => {
-    setTool(e.detail.tool);
-  };
-
-  const getDefaultToggle = (viewers: ViewersEntry[]) => {
-    let toggleGroup: string | undefined = undefined;
-    const groups: string[] = [];
-
-    for (let index = 0; index < viewers.length; index++) {
-      const element = viewers[index];
-      if (element.group !== undefined) {
-        if (groups.includes(element.group)) {
-          toggleGroup = element.group;
-        } else {
-          groups.push(element.group);
-        }
-      }
-    }
-
-    if (toggleGroup === undefined) {
-      return undefined
-    }
-
-    for (let index = 0; index < viewers.length; index++) {
-      const element = viewers[index];
-      if (element.group === toggleGroup) {
-        return element.name;
-      }
-    }
-    return undefined
-  }
 
   const toggleVisibility = (index: number) => {
     viewers[index].activate(!visibility[index]);
@@ -227,21 +188,6 @@ const ViewersContainer = ({
     }
   }
 
-  const toggles = [];
-
-  if (toggleGroup !== undefined) {
-    for (let index = 0; index < viewers.length; index++) {
-      const element = viewers[index];
-      if (element.group === toggleGroup) {
-        toggles.push(element.name);
-      }
-    }
-  } else {
-    toggles.push(undefined);
-  }
-
-  const [tool, setTool] = useState<string | undefined>(toggles[0]);
-
   useEffect(() => {
     let isVisible = false;
     let newIndex = 0;
@@ -260,7 +206,7 @@ const ViewersContainer = ({
           vis[index] = false;
           viewers[index].activate(false);
         }
-        if (element.name === tool) {
+        if (element.name === IDE.toggleTools.resource) {
           newIndex = index;
         }
       }
@@ -274,7 +220,7 @@ const ViewersContainer = ({
         }),
       );
     }
-  }, [tool]);
+  }, [IDE.toggleTools.resource]);
 
   const Separator = (
     <StyledSeparator bg={theme.palette?.primary} hover={theme.palette?.secondary} orientation="horizontal" />
@@ -289,7 +235,7 @@ const ViewersContainer = ({
       <StyledViewerMenu bgColor={theme.palette?.primary} style={{ gridArea: "header" }}>
         <StyledButtonsContainer>
           {viewers.map((viewer, i) => {
-            if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== tool)) {
+            if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
               return (
                 <Button
                   key={`viewer${i}`}
@@ -309,7 +255,7 @@ const ViewersContainer = ({
       </StyledViewerMenu>
       <ToggleGroup orientation="vertical" style={{ gridArea: "content" }}>
         {viewers.map((viewer, i) => {
-          if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== tool)) {
+          if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
             return (
               <>
                 <RoundedPanel id={visibility[i] ? viewer.name : `h-${viewer.name}`}>{viewer.component}</RoundedPanel>

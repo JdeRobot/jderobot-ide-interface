@@ -1,41 +1,162 @@
-import { CommsManager } from "jderobot-commsmanager";
-import React, { createContext, useContext, useEffect, useRef, useState, type RefObject } from "react";
-import { subscribe, unsubscribe } from "Utils";
+import { CommsManager, states } from "jderobot-commsmanager";
+import JSZip from "jszip";
+import React, { useEffect, useReducer, useRef, type RefObject } from "react";
+import type { Entry, IdeFullContextStates, Layout, ViewersEntry } from "Types";
+import { publish, subscribe, unsubscribe, useError } from "Utils";
+import { ideContext as IdeContext } from "./ideContext";
+import { compareZips, getLanguage, getToolsUtils, mergeZips } from "./ideUtils";
 
-interface IdeProviderProps {
-  project: string;
-  managerAddress: string;
-  listWorlds: (project:string) => Promise<string[]>,
-  connectExtra: () => void,
-  children?: React.ReactNode;
+enum IdeContextActions {
+  LAYOUT_CHANGE = "changed_layout",
+  USER_CHANGE = "changed_user",
+  WORLD_CHANGE = "changed_world",
+  WORLD_LIST_CHANGE = "changed_world_list",
+  WORLD_LIST_RESET = "reset_world_list",
+  MANAGER_UPDATE = "update_manager",
+  DO_ACTION = "start_loading",
+  END_ACTION = "stop_loading",
+  FILE_CHANGE = "file_change",
+  FILE_EXECUTE = "file_execute",
+  TOGGLE_TOOL = "toggle_tool",
 }
 
-type Layout = "only-editor" | "only-viewers" | "both"
+interface IdeContextAction {
+  type: IdeContextActions;
+  manager?: CommsManager;
+  world?: string;
+  availableWorlds?: string[];
+  layout?: Layout;
+  toggleTool?: string; 
+  user?: string;
+  file?: Entry;
+  runningContent?:JSZip;
+}
 
-export interface IdeContextInt {
-  manager: CommsManager | null;
-  layout: {
-    set: (layout: Layout) => void;
-    get: () => Layout;
+function reducer(state: IdeFullContextStates, action: IdeContextAction) {
+  switch (action.type) {
+    case IdeContextActions.LAYOUT_CHANGE: {
+      return {
+        ...state,
+        layout: action.layout ?? "both",
+      };
+    }
+    case IdeContextActions.TOGGLE_TOOL: {
+      return {
+        ...state,
+        toggleTool: action.toggleTool,
+      };
+    }
+    case IdeContextActions.USER_CHANGE: {
+      return {
+        ...state,
+        user: action.user,
+      };
+    }
+    case IdeContextActions.WORLD_CHANGE: {
+      return {
+        ...state,
+        world: state.world,
+      };
+    }
+    case IdeContextActions.WORLD_LIST_CHANGE: {
+      return {
+        ...state,
+        world: state.availableWorlds ? state.availableWorlds[0] : undefined,
+        availableWorlds: state.availableWorlds ?? [],
+      };
+    }
+    case IdeContextActions.WORLD_LIST_RESET: {
+      return {
+        ...state,
+        availableWorlds: [],
+      };
+    }
+    case IdeContextActions.MANAGER_UPDATE: {
+      return {
+        ...state,
+        manager: action.manager ?? null,
+      };
+    }
+    case IdeContextActions.DO_ACTION: {
+      return {
+        ...state,
+        loading: true,
+      };
+    }
+    case IdeContextActions.END_ACTION: {
+      return {
+        ...state,
+        loading: false,
+      };
+    }
+    case IdeContextActions.FILE_CHANGE: {
+      return {
+        ...state,
+        file: action.file,
+      };
+    }
+    case IdeContextActions.FILE_EXECUTE: {
+      return {
+        ...state,
+        runningFile: {file: state.openFile, content:action.runningContent},
+      };
+    }
   }
-  connect: (state?: string, callback?: () => void) => Promise<void>
+  throw Error("Unknown action: " + action.type);
 }
 
-const defaultContext: IdeContextInt = {
+const initialState: IdeFullContextStates = {
+  loading: false,
+  availableWorlds: [],
+  layout: "both",
   manager: null,
 };
 
-const IdeContext = createContext(defaultContext);
-export const useIde = () => useContext(IdeContext) ?? defaultContext;
+interface IdeProviderProps {
+  id: string;
+  name: string;
+  toolList: string[];
+  managerAddress: string;
+  supportedLangEntrypoints: string[];
+  extraEntrypoints: string[];
+  analytics?: {
+    execution?: (id: string, event: string) => void;
+  };
+  listWorlds: (project: string) => Promise<string[]>;
+  connectExtra: () => void;
+  useTools: (manager: CommsManager | null, tools: string[]) => ViewersEntry[];
+  getUserZip: (id: string, entrypoint:Entry, user?: string) => Promise<JSZip>;
+  getExtraZip: (id: string, entrypoint:Entry, language?: string) => Promise<JSZip>;
+  getWorldConfig: (id:string, world: string) => Promise<void>;
+  children?: React.ReactNode;
+}
 
-export const ThemeProvider = ({ project,managerAddress,listWorlds,connectExtra, children }: IdeProviderProps) => {
-  const [worlds, setWorlds] = useState<string[] | undefined>(undefined);
-  const [layout, setLayout] = useState<"only-editor" | "only-viewers" | "both">(
-    "both",
-  );
+export const IdeProvider = ({
+  id,
+  name,
+  toolList,
+  managerAddress,
+  extraEntrypoints,
+  supportedLangEntrypoints,
+  listWorlds,
+  connectExtra,
+  useTools,
+  getUserZip,
+  getExtraZip,
+  getWorldConfig,
+  analytics,
+  children,
+}: IdeProviderProps) => {
+  const { warning, error } = useError();
+  const [ideState, dispatch] = useReducer(reducer, initialState);
+  const tools = useTools(ideState.manager, toolList)
+  const toggleTools = getToolsUtils(tools)
+
+  const isCodeUpdatedRef = useRef<boolean>(false);
   const hasTriedToConnect = useRef(false);
   const timeoutRef = useRef<number | null>(null);
   const connectTimeoutRef = useRef<number | null>(null);
+  const saveTimeoutRef = useRef<number | null>(null);
 
   const clearTimeouts = (timeoutsRef: RefObject<number | null>[]) => {
     for (const element of timeoutsRef) {
@@ -50,61 +171,65 @@ export const ThemeProvider = ({ project,managerAddress,listWorlds,connectExtra, 
     if (list.length === 0) {
       list.push("");
     }
-
-    setWorlds(list);
+    dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE, availableWorlds: list });
   };
 
-  const resetWorld = (e: unknown) => {
+  const resetWorldList = (e: unknown) => {
     const T = CustomEvent<{ detail: unknown }>;
     if (e instanceof T) {
       if (e.detail.state == states.IDLE) {
-        setWorlds(undefined);
+        dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE });
       }
     }
   };
 
+  const onAutoSaveCompleted = () => { isCodeUpdatedRef.current = true };
+
   useEffect(() => {
-    subscribe("CommsManagerStateChange", resetWorld);
+    subscribe("CommsManagerStateChange", resetWorldList);
+    subscribe("autoSaveCompleted", onAutoSaveCompleted);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", resetWorld);
+      unsubscribe("CommsManagerStateChange", resetWorldList);
+      unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
 
       if (hasTriedToConnect.current) {
         const currManager = CommsManager.getInstance();
         if (currManager) {
           currManager.disconnect();
           CommsManager.deleteInstance();
-          setManager(null);
+          dispatch({ type: IdeContextActions.MANAGER_UPDATE });
         }
       }
 
-      clearTimeouts([timeoutRef, connectTimeoutRef]);
+      clearTimeouts([timeoutRef, connectTimeoutRef, saveTimeoutRef]);
     };
   }, []);
 
-  const connectWithRetry = async (
-    desiredState?: string,
-    callback?: () => void,
-  ) => {
+  useEffect(() => {
+    if (ideState.manager) {
+      const world = ideState.manager.getWorld()
+      console.log("Change World", world);
+      dispatch({ type: IdeContextActions.WORLD_CHANGE, world});
+    }
+  }, [ideState.manager.getWorld()]);
+
+  const connectWithRetry = async (desiredState?: string, callback?: () => void) => {
     try {
-      connectExtra()
+      connectExtra();
+      getWorldList(id);
       const currManager = CommsManager.getInstance(managerAddress);
       hasTriedToConnect.current = true;
       await currManager.connect();
-      getWorldList(project);
       console.log("Connected!", currManager.getState());
-      setManager(currManager);
+      dispatch({ type: IdeContextActions.MANAGER_UPDATE, manager: currManager });
+
       if (callback) {
         waitManagerState(desiredState ? desiredState : "connected", callback);
       }
     } catch {
       console.log("Connection failed, trying again!");
-      timeoutRef.current = window.setTimeout(
-        connectWithRetry,
-        2000,
-        desiredState,
-        callback,
-      );
+      timeoutRef.current = window.setTimeout(connectWithRetry, 2000, desiredState, callback);
     }
   };
 
@@ -113,16 +238,322 @@ export const ThemeProvider = ({ project,managerAddress,listWorlds,connectExtra, 
     if (currManager?.getState() === state) {
       callback();
     } else {
-      connectTimeoutRef.current = window.setTimeout(
-        waitManagerState,
-        100,
-        state,
-        callback,
-      );
+      connectTimeoutRef.current = window.setTimeout(waitManagerState, 100, state, callback);
     }
   };
 
+  const executionAnalytics = (event:string) => {
+    if (analytics?.execution !== undefined) {
+      analytics.execution(id, event);
+    }
+  }
+
+  const pause = async () => {
+    const manager = ideState.manager;
+
+    startLoading()
+    executionAnalytics("stop_execution")
+    try {
+      await manager.pause();
+      console.log("App paused correctly!");
+
+    } catch (e: unknown) {
+      console.error("Error pausing app: " + (e as Error).message);
+      error(
+        "Failed to stop the application. See the traces in the terminal.",
+      );
+    }
+    stopLoading();
+  }
+
+  const resume = async () => {
+    const manager = ideState.manager;
+
+    executionAnalytics("resume_execution")
+    try {
+      await manager.resume();
+      console.log("App resumed correctly!");
+    } catch (e: unknown) {
+      console.error("Error resuming app: " + (e as Error).message);
+      error(
+        "Failed to resume the application. See the traces in the terminal.",
+      );
+    }
+  }
+
+  const play = async (zip: JSZip) => {
+    const manager = ideState.manager;
+    const entrypoint = ideState.openFile;
+
+    // Convert the blob to base64 using FileReader
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64data = reader.result; // Get the zip in base64
+      // Send the base64 encoded blob
+      if (base64data && entrypoint) {
+        const entrypoints = [
+          `/workspace/code/${entrypoint.path}`,
+        ];
+        extraEntrypoints.forEach((entrypoint) => {
+          entrypoints.push(entrypoint);
+        });
+
+        const lint_files = extraEntrypoints;
+        try {
+          await manager.run(
+            entrypoints,
+            [entrypoint.path].concat(lint_files),
+            base64data as string,
+          );
+
+          executionAnalytics("start_execution")
+
+        } catch {
+          error("Failed to run the application. See the traces in the terminal.");
+          return
+        }
+        console.log("App started successfully");
+      }
+    };
+
+    zip.generateAsync({ type: "blob" }).then(function (content: Blob) {
+      reader.readAsDataURL(content);
+    });
+  }
+
+  const setWorld = async (world: string) => {
+    try {
+      // Launch if new world selected
+      if (world !== ideState.world) {
+        if (ideState.world) await killWorld();
+        await startWorld(world);
+        console.log("Launch world successful");
+      }
+    } catch (e: unknown) {
+      if (e instanceof Error) {
+        console.error("Unable to retrieve world config: " + e.message);
+        error("Unable to retrieve world config: " + e.message);
+      }
+    }
+  };
+
+  const startWorld = async (world: string) => {
+    const manager = ideState.manager;
+
+    const config = await getWorldConfig(id, world);
+
+    await manager.launchWorld(config.world);
+    console.log("RB world launched!");
+    setTools(config.drivers)
+    await manager.prepareTools(config.tools, config.tools_config);
+    console.log("Tools ready!");
+  };
+
+  const killWorld = async () => {
+    const manager = ideState.manager;
+
+    // Down the RB ladder
+    await manager.terminateApplication();
+    await manager.terminateTools();
+    await manager.terminateWorld();
+  };
+
+  const execute = async (save?: boolean): Promise<void> => {
+    const manager = ideState.manager;
+    const entrypoint = ideState.openFile;
+    const running = ideState.runningFile;
+    const state = manager.getState();
+
+    if (state === states.WORLD_READY || state === states.CONNECTED) {
+      console.error("Simulation is not ready!");
+      warning(
+        "Failed to found a running simulation. Please make sure a world is selected.",
+      );
+      return;
+    }
+
+    if (state === states.RUNNING) {
+      await pause();
+      return;
+    }
+
+    if (entrypoint === undefined) {
+      error(
+        "Failed to run the application. Make sure to select an entrypoint by opening it in the editor.",
+      );
+      return;
+    }
+
+    const language = getLanguage(entrypoint.path.split(".").pop());
+
+    if (language === undefined || !supportedLangEntrypoints.includes(language)) {
+      error(
+        `Failed to run the application. Entrypoint ${entrypoint.path} is not supported.`,
+      );
+      return;
+    }
+
+    if (save === undefined) {
+      publish("autoSave");
+      isCodeUpdatedRef.current = false
+    }
+
+    if (!isCodeUpdatedRef.current) {
+      saveTimeoutRef.current = window.setTimeout(execute, 100, true);
+      return;
+    }
+
+    let extraZip: JSZip, userZip: JSZip;
+
+    startLoading()
+
+    try {
+      userZip = await getUserZip(id, entrypoint, ideState.user)
+    } catch (e) {
+      error("Error running app: failed to retrieve user files");
+      if (e instanceof Error) {
+        console.error("Error reading: " + e.message);
+      }
+      stopLoading();
+      return
+    }
+
+    if (state === states.PAUSED) {
+      const sameZips = await compareZips(userZip, running.content);
+      if (sameZips && running.file === entrypoint) {
+        await resume()
+        stopLoading();
+        return;
+      }
+    }
+
+    dispatch({ type: IdeContextActions.FILE_EXECUTE, runningContent: userZip });
+
+    try {
+      extraZip = await getExtraZip(id, entrypoint, language)
+    } catch (e) {
+      error("Error running app: failed to retrieve auxiliary files");
+      if (e instanceof Error) {
+        console.error("Error reading: " + e.message);
+      }
+      stopLoading();
+      return
+    }
+
+    const finalZip = await mergeZips(extraZip, userZip);
+
+    await play(finalZip);
+    stopLoading();
+
+  };
+
+  const reset = async () => {
+    const manager = ideState.manager;
+    const state = manager.getState();
+
+    if (state === states.CONNECTED || state === states.IDLE || state === states.WORLD_READY) {
+      console.error("Simulation is not ready!");
+      warning("Failed to found a running simulation. Please make sure a world is selected.");
+      return;
+    }
+
+    if (state === states.TOOLS_READY) {
+      return;
+    }
+
+    executionAnalytics("reset_world")
+
+    startLoading();
+    try {
+      await manager.terminateApplication();
+    } catch {
+      error("Failed to reset the application. See the traces in the terminal.");
+    }
+    stopLoading()
+
+    console.log("App reseted!");
+  };
+
+  const kill = async () => {
+    const manager = ideState.manager;
+    const world = manager.getWorld()
+
+    if (world === undefined || world === "") {
+      return;
+    }
+
+    const state = manager.getState();
+
+    if (state === states.IDLE || state === states.CONNECTED) {
+      console.error("Simulation is not ready!");
+      warning("Failed to found a running simulation. Please make sure a world is selected.");
+      return;
+    }
+
+    executionAnalytics("stop_world")
+
+    startLoading();
+    try {
+      if (state === states.RUNNING || state === states.PAUSED) {
+        await killWorld();
+      } else if (state === states.TOOLS_READY) {
+        await manager.terminateTools();
+        await manager.terminateWorld();
+      } else {
+        await manager.terminateWorld();
+      }
+    } catch {
+      error("Failed to kill the world.")
+    }
+    stopLoading()
+  };
+
+  const startLoading = () => {
+    dispatch({ type: IdeContextActions.DO_ACTION });
+  }
+
+  const stopLoading = () => {
+    dispatch({ type: IdeContextActions.END_ACTION });
+  }
+
+  const setLayout = async (layout: Layout) => {
+    dispatch({ type: IdeContextActions.LAYOUT_CHANGE, layout: layout });
+  };
+
+  const setUser = async (user?: string) => {
+    dispatch({ type: IdeContextActions.USER_CHANGE, user: user });
+    // userRef.current = user;
+    publish("updateExplorer-Code", { project: id });
+    publish("resetFileContents");
+  };
+
+  const setFile = (file: Entry) => {
+    dispatch({ type: IdeContextActions.FILE_CHANGE, file: file });
+  };
+
+  const setToggleTool = async (toolName: string) => {
+    dispatch({ type: IdeContextActions.TOGGLE_TOOL, toggleTool: toolName });
+    // publish("changeToolGroup", { tool: toolName });
+  };
+
   return (
-    <IdeContext.Provider value={{ manager: manager }}>{children}</IdeContext.Provider>
+    <IdeContext.Provider
+      value={{
+        id,
+        name,
+        tools,
+        availableWorlds: ideState.availableWorlds,
+        manager: ideState.manager,
+        connect: connectWithRetry,
+        file: {set: setFile},
+        world: { set: setWorld, resource: ideState.world },
+        layout: { set: setLayout, resource: ideState.layout },
+        user: { set: setUser, resource: ideState.user },
+        toggleTools: { set: setToggleTool, resource: ideState.toggleTool ?? toggleTools[0], list: () => toggleTools },
+        execution: { execute, reset, kill },
+      }}
+    >
+      {children}
+    </IdeContext.Provider>
   );
 };
