@@ -52,6 +52,7 @@ export {
   ErrorProvider,
   useError,
   contrastSelector,
+  IdeProvider,
   useIDE
 } from "./utils";
 
