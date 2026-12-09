@@ -5,12 +5,11 @@ import { Compartment, EditorState } from "@codemirror/state";
 import { customSearchKeymap } from '@rigstech/codemirror-vscodesearch';
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import { basicSetup } from "codemirror";
-import "./a.css";
-
 import { search, searchKeymap } from "@codemirror/search";
-import CodeMirror, { keymap } from "@uiw/react-codemirror";
+import { keymap } from "@uiw/react-codemirror";
 import { useRef, useState } from "react";
 import SearchPanel from "./CustomSearch";
+import { StyledCodeMirror } from "./CodeMirror.styles";
 
 function simpleWebSocketTransport(uri: string): Promise<Transport> {
   let handlers: ((value: string) => void)[] = []
@@ -53,7 +52,7 @@ const FileEditor = ({
   }
 
   return (
-    <CodeMirror
+    <StyledCodeMirror
       value={"import numpy"}
       theme={vscodeDark}
       extensions={[

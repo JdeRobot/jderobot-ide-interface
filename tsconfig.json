@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext"],
-    "types": ["vite/client","./svg.d.ts", "./png.d.ts", "./jpg.d.ts"],
+    "types": ["./svg.d.ts", "./png.d.ts", "./jpg.d.ts"],
     "paths": {
       "Assets": ["./src/assets"],
       "Components": ["./src/components"],
@@ -12,7 +12,6 @@
     "module": "nodenext",
     "target": "es2025",
     "rootDir": "./src",
-    "moduleDetection": "force",
     "moduleResolution": "nodenext",
     "declaration": true,
     "outDir": "./dist",
@@ -25,8 +24,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": false,
-    "emitDeclarationOnly": true,
-    "checkJs": true
+    "emitDeclarationOnly": false
   },
   "include": ["src", "svg.d.ts", "png.d.ts", "jpg.d.ts"]
 }

@@ -13,6 +13,7 @@ export default defineConfig({
             formats: ["umd"]
           },
         emptyOutDir: false,
+        sourcemap: true,
         rollupOptions: {
             external: ["react", "react-dom"],
             output: {
