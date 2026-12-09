@@ -8,26 +8,6 @@ type Story = StoryObj<typeof IdeInterface>;
 
 const meta: Meta<typeof IdeInterface> = {
   component: IdeInterface,
-  argTypes: {
-    layout: {
-      options: ["only-editor", "only-viewers", "both"],
-      control: { type: "select" },
-      defaultValue: false,
-      description: "Layout type",
-      table: {
-        type: { summary: "only-editor | only-viewers | both" },
-        defaultValue: { summary: "both" },
-      },
-    },
-    commsManager: {
-      defaultValue: null,
-      description: "CommsManager",
-      table: {
-        type: { summary: "CommsManager | null" },
-        defaultValue: { summary: "null" },
-      },
-    },
-  },
 };
 
 export default meta;
@@ -144,22 +124,11 @@ export const Main: Story = {
     <div style={{ width: "100vw", height: "100vh" }}>
       <IdeInterface
         {...args}
-        commsManager={null}
-        project={"currentProjectname"}
         explorers={[fileExplorer, fileExplorer]}
         api={api}
         extraEditors={[]}
-        viewers={[
-          gazeboViewer,
-          terminalViewer,
-          terminalViewer2,
-          terminalViewer3,
-        ]}
         statusBarComponents={{ extras: [] }}
       />
     </div>
   ),
-  args: {
-    layout: "both",
-  },
 };

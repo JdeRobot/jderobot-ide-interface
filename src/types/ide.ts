@@ -32,6 +32,7 @@ export type IdeContext = {
 } & IdeContextStates;
 
 export type IdeContextStates = {
+  loading: boolean;
   availableWorlds: string[];
   manager: CommsManager | null;
 };
@@ -39,7 +40,6 @@ export type IdeContextStates = {
 export type IdeInternalContextStates = {
   world?: string;
   layout: Layout;
-  loading: boolean;
   drivers: string[];
   toggleTool?: string;
   openFile?: Entry;

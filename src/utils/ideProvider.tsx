@@ -549,6 +549,7 @@ export const IdeProvider = ({
         id,
         name,
         tools,
+        loading: ideState.loading,
         availableWorlds: ideState.availableWorlds,
         manager: ideState.manager,
         connect: connectWithRetry,

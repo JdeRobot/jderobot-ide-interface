@@ -10,7 +10,9 @@ export default defineConfig({
             entry: path.resolve("src", "index.ts"),
             name: "jderobot-ide-interface",
             fileName: format => `jderobot-ide-interface.${format}.js`,
-        },
+            formats: ["umd"]
+          },
+        emptyOutDir: false,
         rollupOptions: {
             external: ["react", "react-dom"],
             output: {

@@ -26,6 +26,7 @@ import {
   subscribe,
   unsubscribe,
   useError,
+  useIDE,
   useTheme,
 } from "Utils";
 import {
@@ -48,15 +49,14 @@ function getParentDir(file: Entry) {
 const Explorer = ({
   setCurrentFile,
   currentFile,
-  project,
   api,
 }: {
   setCurrentFile: Function;
   currentFile?: Entry;
-  project: string;
   api: ExplorerEntry;
 }) => {
   const { warning, error } = useError();
+  const IDE = useIDE();
   const theme = useTheme();
   const iconColor = contrastSelector(
     theme.palette.text,
@@ -87,7 +87,7 @@ const Explorer = ({
     subscribe(`updateExplorer-${api.name}`, fetchFileListCallback);
 
     return () => {
-      unsubscribe(`updateExplorer-${api.name}`, () => {});
+      unsubscribe(`updateExplorer-${api.name}`, fetchFileListCallback);
     };
   }, []);
 
@@ -127,10 +127,10 @@ const Explorer = ({
   };
 
   const fetchFileList = async () => {
-    console.log("Fecthing file list, the project name is:", project);
-    if (project !== "") {
+    console.log("Fecthing file list, the project name is:", IDE.name);
+    if (IDE.id !== "") {
       try {
-        const file_list = await api.list(project);
+        const file_list = await api.list(IDE.id);
         const files = JSON.parse(file_list);
         setFileList(files);
       } catch (e) {
@@ -181,7 +181,7 @@ const Explorer = ({
 
     if (name !== "") {
       try {
-        await api.file.create(project, location, name);
+        await api.file.create(IDE.id, location, name);
         fetchFileList(); // Update the file list
       } catch (e) {
         if (e instanceof Error) {
@@ -216,9 +216,9 @@ const Explorer = ({
       console.log(deleteEntry);
       try {
         if (deleteType) {
-          await api.folder.delete(project, deleteEntry.path);
+          await api.folder.delete(IDE.id, deleteEntry.path);
         } else {
-          await api.file.delete(project, deleteEntry.path);
+          await api.file.delete(IDE.id, deleteEntry.path);
         }
 
         fetchFileList(); // Update the file list
@@ -274,7 +274,7 @@ const Explorer = ({
   ) => {
     if (folder_name !== "") {
       try {
-        await api.folder.create(project, folder_name, location);
+        await api.folder.create(IDE.id, folder_name, location);
         fetchFileList(); // Update the file list
       } catch (e) {
         if (e instanceof Error) {
@@ -311,9 +311,9 @@ const Explorer = ({
     if (renameEntry) {
       try {
         if (renameEntry.is_dir) {
-          await api.folder.rename(project, renameEntry.path, new_path);
+          await api.folder.rename(IDE.id, renameEntry.path, new_path);
         } else {
-          await api.file.rename(project, renameEntry.path, new_path);
+          await api.file.rename(IDE.id, renameEntry.path, new_path);
         }
 
         fetchFileList(); // Update the file list
@@ -373,7 +373,7 @@ const Explorer = ({
 
   ///////////////// DOWNLOAD ///////////////////////////////////////////////////
   const zipFile = async (zip: JSZip, file_path: string, file_name: string) => {
-    const content = await api.file.get(project, file_path);
+    const content = await api.file.get(IDE.id, file_path);
     zip.file(file_name, content);
   };
 
@@ -481,7 +481,6 @@ const Explorer = ({
         <FileExplorer
           setCurrentFile={setCurrentFile}
           currentFile={currentFile}
-          currentProjectname={project}
           setSelectedEntry={setSelectedEntry}
           fileList={fileList}
           fetchFileList={fetchFileList}
@@ -503,7 +502,6 @@ const Explorer = ({
           onClose={handleCloseNewFileModal}
           fileList={fileList}
           location={selectedLocation}
-          project={project}
         />
       ) : (
         <NewFileModal
@@ -537,7 +535,6 @@ const Explorer = ({
         upload={api.file.upload}
         fetchFiles={fetchFileList}
         location={selectedLocation}
-        currentProject={project}
       />
       {deleteEntry && (
         <DeleteModal

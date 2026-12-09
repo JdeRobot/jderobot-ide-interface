@@ -1,5 +1,5 @@
 /* eslint-disable react/react-in-jsx-scope */
-import { CommsManager, states } from "jderobot-commsmanager";
+import { states } from "jderobot-commsmanager";
 import { useEffect, useState } from "react";
 import { StatusBarComponents } from "Types";
 import {
@@ -16,19 +16,17 @@ import {
 } from "./StatusBar.style";
 
 const StatusBar = ({
-  commsManager,
   extraComponents,
 }: {
-  commsManager: CommsManager | null;
   extraComponents: StatusBarComponents;
 }) => {
   const theme = useTheme();
   const IDE = useIDE()
   const [dockerData, setDockerData] = useState<any>(
-    commsManager?.getHostData(),
+    IDE.manager?.getHostData(),
   );
   const [state, setState] = useState<string | undefined>(
-    commsManager?.getState(),
+    IDE.manager?.getState(),
   );
 
   const statusText = contrastSelector(
@@ -38,7 +36,7 @@ const StatusBar = ({
   );
 
   const connectWithRetry = async () => {
-    const data = commsManager?.getHostData();
+    const data = IDE.manager?.getHostData();
     if (data) {
       setDockerData(data);
       return;
@@ -65,18 +63,15 @@ const StatusBar = ({
     subscribe("CommsManagerStateChange", updateState);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => { });
+      unsubscribe("CommsManagerStateChange", updateState);
     };
   }, []);
 
   const toggleTools = IDE.toggleTools.list()
 
   return (
-    <StyledStatusBarContainer
-      bgColor={theme.palette.primary}
-      style={{ gridArea: "statusbar" }}
-    >
-      {dockerData !== undefined ? (
+    <StyledStatusBarContainer bgColor={theme.palette.primary} style={{ gridArea: "statusbar" }}>
+      {dockerData ? (
         <>
           <StyledStatusBarEntry text={statusText} title="ROS 2 version">
             <label>{`ROS 2: ${dockerData.ros_version}`}</label>

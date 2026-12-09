@@ -25,7 +25,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": false,
-    "emitDeclarationOnly": false
+    "emitDeclarationOnly": true,
+    "checkJs": true
   },
   "include": ["src", "svg.d.ts", "png.d.ts", "jpg.d.ts"]
 }

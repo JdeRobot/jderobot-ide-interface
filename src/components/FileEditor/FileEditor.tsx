@@ -10,7 +10,6 @@ import {
   useError,
   useTheme,
 } from "Utils";
-import { CommsManager } from "jderobot-commsmanager";
 import {
   Entry,
   EditorsEntry,
@@ -19,7 +18,7 @@ import {
   ExtraApi,
   Layout,
 } from "Types";
-import TextEditor from "./TextEditor";
+import TextEditor from "./CodeMirror";
 import {
   EditorKeybindModal,
   MenuButton,
@@ -55,7 +54,6 @@ const FileEditor = ({
   changeCurrentFile,
   currentProjectname,
   autosave,
-  manager,
   api,
   extraEditors,
   splashIcon,
@@ -68,7 +66,6 @@ const FileEditor = ({
   changeCurrentFile: Function;
   currentProjectname: string;
   autosave: boolean;
-  manager: CommsManager | null;
   api: ExtraApi;
   splashIcon: JSX.Element;
   extraEditors: EditorsEntry[];
@@ -428,7 +425,6 @@ const FileEditor = ({
                 if (editor.language === language) {
                   return (
                     <editor.component
-                      commsManager={manager}
                       project={currentProjectname}
                       file={currentFile}
                       changeFile={changeCurrentFile}
@@ -444,14 +440,11 @@ const FileEditor = ({
               }
               return (
                 <TextEditor
-                  commsManager={manager}
                   fileContent={fileContent}
                   setFileContent={setFileContent}
                   saveFile={autoSave}
-                  language={fileLanguageRef.current}
+                  lang={fileLanguageRef.current}
                   zoomLevel={zoomLevel}
-                  extraSnippets={extraSnippets}
-                  onCodeChange={onCodeChange}
                 />
               );
             })()}

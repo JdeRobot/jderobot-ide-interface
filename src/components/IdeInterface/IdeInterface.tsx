@@ -1,9 +1,8 @@
 /* eslint-disable react/react-in-jsx-scope */
-import { CommsManager } from "jderobot-commsmanager";
 import { JSX, useEffect, useState } from "react";
 
 import { Button, Explorer, FileEditor, StatusBar, StyledButtonsContainer } from "Components";
-import { EditorsEntry, Entry, ExplorerEntry, ExtraSnippets, Layout, Options, ViewersEntry } from "Types";
+import { EditorsEntry, Entry, ExplorerEntry, ExtraSnippets, Layout, Options } from "Types";
 import { OptionsProvider, publish, useIDE, useTheme } from "Utils";
 
 import { ExtraApi, StatusBarComponents } from "Types";
@@ -25,35 +24,25 @@ export interface IdeInterfaceStyles {
 }
 
 interface IdeInterfaceProps {
-  commsManager: CommsManager | null;
-  project: string;
   explorers: ExplorerEntry[];
   api: ExtraApi;
   extraEditors: EditorsEntry[];
   statusBarComponents: StatusBarComponents;
-  viewers: ViewersEntry[];
-  layout: Layout;
   options?: Options;
   splashIcon?: JSX.Element;
   baseFile?: Entry;
-  baseWorld?: string;
   extraSnippets?: ExtraSnippets;
   onCodeChange?: () => void;
 }
 
 const IdeInterface = ({
-  commsManager,
-  project,
   explorers,
   api,
   extraEditors,
   statusBarComponents,
-  viewers,
-  layout,
   options,
   splashIcon,
   baseFile,
-  baseWorld,
   extraSnippets,
   onCodeChange,
 }: IdeInterfaceProps) => {
@@ -65,9 +54,9 @@ const IdeInterface = ({
     id: "main-layout-id",
 
     panelIds:
-      layout === "both"
+      IDE.layout.resource === "both"
         ? ["explorers", "editor", "viewers"]
-        : layout === "only-editor"
+        : IDE.layout.resource === "only-editor"
           ? ["explorers", "editor"]
           : ["explorers", "viewers"],
 
@@ -100,42 +89,35 @@ const IdeInterface = ({
                 key={explorer.name}
                 setCurrentFile={setCurrentFile}
                 currentFile={currentFile}
-                project={project}
                 api={explorer}
               />
             ))}
           </StyledHeadlessPanel>
           {Separator}
-          {layout === "only-viewers" || (
+          {IDE.layout.resource === "only-viewers" || (
             <>
               <StyledPanel minSize="25%" id="editor">
                 <FileEditor
                   currentFile={currentFile}
                   changeCurrentFile={setCurrentFile}
-                  currentProjectname={project}
+                  currentProjectname={IDE.id}
                   autosave={true}
-                  manager={commsManager}
                   api={api}
                   extraEditors={extraEditors}
                   splashIcon={splashIcon}
                   options={options}
                   extraSnippets={extraSnippets}
-                  layout={layout}
+                  layout={IDE.layout.resource}
                   onCodeChange={onCodeChange}
                 />
               </StyledPanel>
             </>
           )}
-          {layout === "both" && <>{Separator}</>}
-          <ViewersContainer viewers={viewers} splashIcon={splashIcon} layout={layout} />
+          {IDE.layout.resource === "both" && <>{Separator}</>}
+          <ViewersContainer splashIcon={splashIcon} layout={IDE.layout.resource} />
         </Group>
         <StatusBar
-          project={project}
-          viewers={viewers}
-          commsManager={commsManager}
           extraComponents={statusBarComponents}
-          api={api}
-          baseWorld={baseWorld}
         />
       </StyledIdeGrid>
     </OptionsProvider>
@@ -145,24 +127,22 @@ const IdeInterface = ({
 export default IdeInterface;
 
 const ViewersContainer = ({
-  viewers,
   splashIcon,
   layout,
 }: {
-  viewers: ViewersEntry[];
   splashIcon: JSX.Element;
   layout: Layout;
 }) => {
   const theme = useTheme();
   const IDE = useIDE();
-  const [visibility, setVisibility] = useState<boolean[]>(viewers.map(viewer => viewer.active));
+  const [visibility, setVisibility] = useState<boolean[]>(IDE.tools.map(viewer => viewer.active));
 
   useEffect(() => {
-    setVisibility(viewers.map(viewer => viewer.active))
-  }, [viewers]);
+    setVisibility(IDE.tools.map(viewer => viewer.active))
+  }, [IDE.tools]);
 
   const toggleVisibility = (index: number) => {
-    viewers[index].activate(!visibility[index]);
+    IDE.tools[index].activate(!visibility[index]);
     setVisibility(
       visibility.map((state, i) => {
         if (index === i) {
@@ -177,8 +157,8 @@ const ViewersContainer = ({
   let toggleGroup: string | undefined = undefined;
   const groups: string[] = [];
 
-  for (let index = 0; index < viewers.length; index++) {
-    const element = viewers[index];
+  for (let index = 0; index < IDE.tools.length; index++) {
+    const element = IDE.tools[index];
     if (element.group !== undefined) {
       if (groups.includes(element.group)) {
         toggleGroup = element.group;
@@ -198,13 +178,13 @@ const ViewersContainer = ({
       return;
     }
 
-    for (let index = 0; index < viewers.length; index++) {
-      const element = viewers[index];
+    for (let index = 0; index < IDE.tools.length; index++) {
+      const element = IDE.tools[index];
       if (element.group === toggleGroup) {
         if (visibility[index]) {
           isVisible = true;
           vis[index] = false;
-          viewers[index].activate(false);
+          IDE.tools[index].activate(false);
         }
         if (element.name === IDE.toggleTools.resource) {
           newIndex = index;
@@ -213,7 +193,7 @@ const ViewersContainer = ({
     }
     if (isVisible) {
       vis[newIndex] = true;
-      viewers[newIndex].activate(true);
+      IDE.tools[newIndex].activate(true);
       setVisibility(
         visibility.map((state, i) => {
           return vis[i];
@@ -234,7 +214,7 @@ const ViewersContainer = ({
     <StyledPanel minSize="25%" id="viewers">
       <StyledViewerMenu bgColor={theme.palette?.primary} style={{ gridArea: "header" }}>
         <StyledButtonsContainer>
-          {viewers.map((viewer, i) => {
+          {IDE.tools.map((viewer, i) => {
             if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
               return (
                 <Button
@@ -254,7 +234,7 @@ const ViewersContainer = ({
         </StyledButtonsContainer>
       </StyledViewerMenu>
       <ToggleGroup orientation="vertical" style={{ gridArea: "content" }}>
-        {viewers.map((viewer, i) => {
+        {IDE.tools.map((viewer, i) => {
           if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
             return (
               <>
@@ -262,7 +242,7 @@ const ViewersContainer = ({
                 {
                   visibility[i] &&
                   <>
-                    {i !== viewers.length - 1 && <>{Separator}</>}
+                    {i !== IDE.tools.length - 1 && <>{Separator}</>}
                   </>
                 }
               </>

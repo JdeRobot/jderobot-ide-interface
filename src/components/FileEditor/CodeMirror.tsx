@@ -40,7 +40,7 @@ const FileEditor = ({
 }) => {
   const [a, setA] = useState(false);
   const clientRef = useRef(null);
-  const language = new Compartment(lang),
+  const language = new Compartment(),
     tabSize = new Compartment();
 
   simpleWebSocketTransport("ws://localhost:7163/lsp/python").then((transport) => {
@@ -62,7 +62,7 @@ const FileEditor = ({
         tabSize.of(EditorState.tabSize.of(8)),
         search({ createPanel: (view) => new SearchPanel(view) }),
         keymap.of([
-          searchKeymap,
+          searchKeymap as any,
           // Your other keymaps...
           ...customSearchKeymap
         ]),

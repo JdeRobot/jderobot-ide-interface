@@ -5,6 +5,7 @@ const defaultContext: IdeContext = {
   id: "id",
   name: "project",
   manager: null,
+  loading: false,
   tools: [],
   world: {
     set: async () => {},
