@@ -2,7 +2,7 @@ import { CommsManager, states } from "jderobot-commsmanager";
 import JSZip from "jszip";
 import React, { useEffect, useReducer, useRef, type RefObject } from "react";
 import type { Entry, IdeFullContextStates, Layout, ViewersEntry } from "Types";
-import { publish, subscribe, unsubscribe, useError } from "Utils";
+import { publish, subscribe, unsubscribe, useError } from "./";
 import { ideContext as IdeContext } from "./ideContext";
 import { compareZips, getLanguage, getToolsUtils, mergeZips } from "./ideUtils";
 
