@@ -1,7 +1,7 @@
 {
     "name": "jderobot-ide-interface",
-    "version": "0.4.16",
-    "main": "dist/main.js",
+    "version": "0.4.18",
+    "main": "dist/jderobot-ide-interface.umd.js",
     "typings": "dist/index.d.ts",
     "files": [
         "dist"
@@ -10,8 +10,8 @@
         "test": "echo \"Error: no test specified\"",
         "storybook": "storybook dev -p 6006",
         "build-storybook": "storybook build",
-        "start": "webpack serve --config ./webpack.config.js --mode development",
-        "build": "webpack --mode development --config ./webpack.config.js",
+        "start": "vite",
+        "build": "tsc && vite build",
         "postbuild": "cp package.json dist",
         "format": "prettier --write src/**/*.{tsx,ts,html}",
         "lint": "eslint src"
