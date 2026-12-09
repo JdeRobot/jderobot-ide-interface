@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { SaveIcon, ZoomOutIcon, PlusIcon, KeyboardIcon } from "Assets";
 import {
   contrastSelector,
+  getCachedFile,
   publish,
+  setCachedFile,
   subscribe,
   unsubscribe,
   useError,
@@ -184,12 +186,29 @@ const FileEditor = ({
       const fileType = findExt(file.path.split(".").pop());
       setLanguage(fileType);
 
+      const cached = getCachedFile(currentProjectname, currentFile.path);
+      if (cached && !cached.synced) {
+        setFileContent(cached.content);
+        setHasUnsavedChanges(true);
+        console.log("Loaded unsynced file from local web cache:", file.path);
+        return;
+      }
+
       const content = await api.file.get(currentProjectname, currentFile);
       setFileContent(content);
+      setCachedFile(currentProjectname, currentFile.path, content, true);
 
       setHasUnsavedChanges(false); // Reset the unsaved changes flag when a new file is loaded
       console.log("Loading new file ended. Language:", fileType);
     } catch (e) {
+      if (currentFile) {
+        const fallback = getCachedFile(currentProjectname, currentFile.path);
+        if (fallback) {
+          setFileContent(fallback.content);
+          setHasUnsavedChanges(!fallback.synced);
+          return;
+        }
+      }
       if (e instanceof Error) {
         console.error("Error fetching file content: " + e.message);
         error("Error fetching file content: " + e.message);
@@ -229,6 +248,7 @@ const FileEditor = ({
 
     try {
       await api.file.save(currentProjectname, fileToSaveRef.current, content);
+      setCachedFile(currentProjectname, fileToSaveRef.current.path, content, true);
       console.log("Auto save completed");
     } catch (e) {
       if (e instanceof Error) {
@@ -251,6 +271,12 @@ const FileEditor = ({
           fileToSaveRef.current,
         );
         setFileContent(content);
+        setCachedFile(
+          currentProjectname,
+          fileToSaveRef.current.path,
+          content,
+          true,
+        );
         setHasUnsavedChanges(false);
       } catch (e) {
         if (e instanceof Error) {
@@ -263,6 +289,9 @@ const FileEditor = ({
 
   useEffect(() => {
     setHasUnsavedChanges(fileContent !== undefined);
+    if (fileContent !== undefined && currentFile) {
+      setCachedFile(currentProjectname, currentFile.path, fileContent, false);
+    }
   }, [fileContent]);
 
   useEffect(() => {
@@ -316,6 +345,7 @@ const FileEditor = ({
 
     try {
       await api.file.save(projectToSave, currentFile, fileContent);
+      setCachedFile(projectToSave, currentFile.path, fileContent, true);
       setHasUnsavedChanges(false); // Reset the unsaved changes flag
     } catch (e) {
       if (e instanceof Error) {
