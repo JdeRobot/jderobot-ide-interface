@@ -1,18 +1,18 @@
-import { IdeInterface } from "Components";
+import { IdeInterface } from "./components";
 export default IdeInterface;
 
-export { VncViewer } from "Components";
-export { TheoryInterface } from "Components";
+export { VncViewer } from "./components";
+export { TheoryInterface } from "./components";
 export {
   StyledStatusBarEntry,
-} from "Components";
-export { ProgressBar } from "Components";
+} from "./components";
+export { ProgressBar } from "./components";
 export {
   Button,
   MenuButton,
   MenuButtonStroke,
   MenuButtonLabel,
-} from "Components";
+} from "./components";
 export {
   Modal,
   ModalTitlebar,
@@ -24,7 +24,7 @@ export {
   ModalInputSelectIcon,
   ModalActionList,
   ModalRowDataText,
-} from "Components";
+} from "./components";
 export {
   HighlightedSection,
   Code,
@@ -43,7 +43,7 @@ export {
   ImageRow,
   Link,
   FormulaSection,
-} from "Components";
+} from "./components";
 export {
   ThemeProvider,
   useTheme,
@@ -53,7 +53,7 @@ export {
   useError,
   contrastSelector,
   useIDE
-} from "Utils";
+} from "./utils";
 
 export type {
   ExtraEditorProps,
@@ -73,4 +73,4 @@ export type {
   CarouselData,
   TimelineComparisonEntry,
   TimelineEntry,
-} from "Types";
+} from "./types";
