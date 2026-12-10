@@ -244,10 +244,10 @@ export const IdeProvider = ({
   const connectWithRetry = async (desiredState?: string, callback?: () => void) => {
     try {
       connectExtra();
-      getWorldList(id);
       const currManager = CommsManager.getInstance(managerAddress);
       hasTriedToConnect.current = true;
       await currManager.connect();
+      await getWorldList(id);
       console.log("Connected!", currManager.getState());
       dispatch({ type: IdeContextActions.MANAGER_UPDATE, manager: currManager });
       stopLoading();
