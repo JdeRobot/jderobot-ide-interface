@@ -247,7 +247,7 @@ export const IdeProvider = ({
       await currManager.connect();
       console.log("Connected!", currManager.getState());
       dispatch({ type: IdeContextActions.MANAGER_UPDATE, manager: currManager });
-      startLoading();
+      stopLoading();
       if (callback) {
         waitManagerState(desiredState ? desiredState : "connected", callback);
       }
