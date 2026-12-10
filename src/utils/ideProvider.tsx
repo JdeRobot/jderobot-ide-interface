@@ -184,9 +184,7 @@ export const IdeProvider = ({
 
   const getWorldList = async (project: string) => {
     const list = await listWorlds(project);
-    if (list.length === 0) {
-      list.push("");
-    }
+    console.warn(list)
     dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE, availableWorlds: list });
   };
 

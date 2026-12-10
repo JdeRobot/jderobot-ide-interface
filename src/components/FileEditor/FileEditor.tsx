@@ -1,7 +1,22 @@
-import React, { JSX } from "react";
-import { useEffect, useRef, useState } from "react";
+/* eslint-disable react/react-in-jsx-scope */
+import { JSX, useEffect, useRef, useState } from "react";
 
-import { SaveIcon, ZoomOutIcon, PlusIcon, KeyboardIcon } from "Assets";
+import { KeyboardIcon, PlusIcon, SaveIcon, ZoomOutIcon } from "Assets";
+import {
+  EditorKeybindModal,
+  MenuButton,
+  MenuButtonStroke,
+  StyledButtonsContainer,
+  StyledSeparatedButtonsContainer,
+} from "Components";
+import {
+  EditorsEntry,
+  Entry,
+  ExtraApi,
+  ExtraSnippets,
+  Layout,
+  Options,
+} from "Types";
 import {
   contrastSelector,
   publish,
@@ -10,22 +25,7 @@ import {
   useError,
   useTheme,
 } from "Utils";
-import {
-  Entry,
-  EditorsEntry,
-  Options,
-  ExtraSnippets,
-  ExtraApi,
-  Layout,
-} from "Types";
 import TextEditor from "./CodeMirror";
-import {
-  EditorKeybindModal,
-  MenuButton,
-  MenuButtonStroke,
-  StyledButtonsContainer,
-  StyledSeparatedButtonsContainer,
-} from "Components";
 import {
   StyledChangeIndicator,
   StyledEditorMenu,
@@ -113,27 +113,31 @@ const FileEditor = ({
     _setLanguage(language);
   };
 
+  const _autoSave = async () => {
+    if (autosave) {
+      await autoSave();
+      publish("autoSaveCompleted");
+    }
+  }
+
+  const _uploadOnlyCode = (e: any) => {
+    setFileContent(e.detail.code);
+  }
+
   useEffect(() => {
-    subscribe("autoSave", async () => {
-      if (autosave) {
-        await autoSave();
-        publish("autoSaveCompleted");
-      }
-    });
+    subscribe("autoSave", _autoSave);
 
     if (options?.editor?.onlyOneFile) {
-      subscribe("uploadOnlyCode", (e: any) => {
-        setFileContent(e.detail.code);
-      });
+      subscribe("uploadOnlyCode", _uploadOnlyCode);
     }
 
     subscribe("resetFileContents", resetFileContents);
 
     return () => {
-      unsubscribe("autoSave", () => {});
-      unsubscribe("resetFileContents", () => {});
+      unsubscribe("autoSave", _autoSave);
+      unsubscribe("resetFileContents", resetFileContents);
       if (options?.editor?.onlyOneFile) {
-        unsubscribe("uploadOnlyCode", () => {});
+        unsubscribe("uploadOnlyCode", _uploadOnlyCode);
       }
       if (autosave) {
         autoSave();

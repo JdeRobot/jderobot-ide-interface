@@ -1,15 +1,15 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { python } from "@codemirror/lang-python";
 import { languageServerExtensions, LSPClient, Transport } from "@codemirror/lsp-client";
+import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import { customSearchKeymap } from '@rigstech/codemirror-vscodesearch';
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
-import { basicSetup } from "codemirror";
-import { search, searchKeymap } from "@codemirror/search";
 import { keymap } from "@uiw/react-codemirror";
+import { basicSetup } from "codemirror";
 import { useRef, useState } from "react";
-import SearchPanel from "./CustomSearch";
 import { StyledCodeMirror } from "./CodeMirror.styles";
+import SearchPanel from "./CustomSearch";
 
 function simpleWebSocketTransport(uri: string): Promise<Transport> {
   let handlers: ((value: string) => void)[] = []
@@ -48,12 +48,36 @@ const FileEditor = ({
   })
 
   if (!a || clientRef === null) {
-    return <div></div>
+    return (
+      <StyledCodeMirror
+        value={fileContent}
+        theme={vscodeDark}
+        onChange={(newContent: any) => {
+          setFileContent(newContent);
+          // TODO: analytics
+          // if (onCodeChange) {
+          //   onCodeChange();
+          // }
+        }}
+        extensions={[
+          basicSetup,
+          language.of(python()),
+          tabSize.of(EditorState.tabSize.of(8)),
+          search({ createPanel: (view) => new SearchPanel(view) }),
+          keymap.of([
+            searchKeymap as any,
+            // Your other keymaps...
+            ...customSearchKeymap
+          ]),
+        ]}
+        style={{ height: "100%" }}
+      />
+    );
   }
 
   return (
     <StyledCodeMirror
-      value={"import numpy"}
+      value={fileContent}
       theme={vscodeDark}
       extensions={[
         basicSetup,
