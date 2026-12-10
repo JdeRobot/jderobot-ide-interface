@@ -2,6 +2,8 @@ import CodeMirror from "@uiw/react-codemirror";
 import styled from "styled-components";
 
 export const StyledCodeMirror = styled(CodeMirror)`
+width: 100%;
+height: 100%;
 .cm-panels:has(.cm-search-custom) {
     position: absolute;
     top: 8px;

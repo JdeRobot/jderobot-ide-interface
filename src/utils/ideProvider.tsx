@@ -13,6 +13,7 @@ enum IdeContextActions {
   WORLD_LIST_CHANGE = "changed_world_list",
   WORLD_LIST_RESET = "reset_world_list",
   MANAGER_UPDATE = "update_manager",
+  STATE_UPDATE = "update_state",
   DO_ACTION = "start_loading",
   END_ACTION = "stop_loading",
   FILE_CHANGE = "file_change",
@@ -25,6 +26,7 @@ interface IdeContextAction {
   type: IdeContextActions;
   manager?: CommsManager;
   world?: string;
+  ram_state?: string;
   availableWorlds?: string[];
   layout?: Layout;
   drivers?: string[];
@@ -85,6 +87,12 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
         manager: action.manager ?? null,
       };
     }
+    case IdeContextActions.STATE_UPDATE: {
+      return {
+        ...state,
+        ram_state: action.ram_state ?? states.IDLE,
+      };
+    }
     case IdeContextActions.DO_ACTION: {
       return {
         ...state,
@@ -118,6 +126,7 @@ const initialState: IdeFullContextStates = {
   availableWorlds: [],
   layout: "both",
   manager: null,
+  ram_state: states.IDLE,
   drivers: []
 };
 
@@ -181,9 +190,12 @@ export const IdeProvider = ({
     dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE, availableWorlds: list });
   };
 
-  const resetWorldList = (e: unknown) => {
+  const updateState = (e: unknown) => {
     const T = CustomEvent<{ detail: unknown }>;
-    if (e instanceof T) {
+    if (e instanceof T && e.detail.state) {
+      dispatch({ type: IdeContextActions.STATE_UPDATE, ram_state: e.detail.state});
+
+      // Reset world list
       if (e.detail.state == states.IDLE) {
         dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE });
       }
@@ -193,11 +205,11 @@ export const IdeProvider = ({
   const onAutoSaveCompleted = () => { isCodeUpdatedRef.current = true };
 
   useEffect(() => {
-    subscribe("CommsManagerStateChange", resetWorldList);
+    subscribe("CommsManagerStateChange", updateState);
     subscribe("autoSaveCompleted", onAutoSaveCompleted);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", resetWorldList);
+      unsubscribe("CommsManagerStateChange", updateState);
       unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
 
       if (hasTriedToConnect.current) {
@@ -219,7 +231,12 @@ export const IdeProvider = ({
       console.log("Change World", world);
       dispatch({ type: IdeContextActions.WORLD_CHANGE, world });
     }
-  }, [ideState.manager.getWorld()]);
+  }, [ideState.manager?.getWorld()]);
+
+  const connect = (desiredState?: string, callback?: () => void) => {
+    startLoading();
+    connectWithRetry(desiredState, callback)
+  }
 
   const connectWithRetry = async (desiredState?: string, callback?: () => void) => {
     try {
@@ -230,7 +247,7 @@ export const IdeProvider = ({
       await currManager.connect();
       console.log("Connected!", currManager.getState());
       dispatch({ type: IdeContextActions.MANAGER_UPDATE, manager: currManager });
-
+      startLoading();
       if (callback) {
         waitManagerState(desiredState ? desiredState : "connected", callback);
       }
@@ -549,10 +566,11 @@ export const IdeProvider = ({
         id,
         name,
         tools,
+        ram_state: ideState.ram_state,
         loading: ideState.loading,
         availableWorlds: ideState.availableWorlds,
         manager: ideState.manager,
-        connect: connectWithRetry,
+        connect: connect,
         file: { set: setFile },
         world: { set: setWorld, resource: ideState.world },
         layout: { set: setLayout, resource: ideState.layout },

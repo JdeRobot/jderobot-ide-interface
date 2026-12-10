@@ -1,9 +1,11 @@
+import { states } from "jderobot-commsmanager";
 import { createContext, useContext } from "react";
 import type { IdeContext } from "Types";
 
 const defaultContext: IdeContext = {
   id: "id",
   name: "project",
+  ram_state: states.IDLE,
   manager: null,
   loading: false,
   tools: [],
@@ -27,7 +29,7 @@ const defaultContext: IdeContext = {
   file: {
     set: () => {},
   },
-  connect: async () => {},
+  connect: () => {},
   availableWorlds: [],
   execution: {
     execute: async () => {},

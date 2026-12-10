@@ -23,7 +23,7 @@ export type IdeContext = {
   file: {
     set: (file: Entry) => void;
   }
-  connect: (state?: string, callback?: () => void) => Promise<void>;
+  connect: (state?: string, callback?: () => void) => void;
   execution: {
     execute: () => Promise<void>;
     reset: () => Promise<void>;
@@ -35,6 +35,7 @@ export type IdeContextStates = {
   loading: boolean;
   availableWorlds: string[];
   manager: CommsManager | null;
+  ram_state: string;
 };
 
 export type IdeInternalContextStates = {
