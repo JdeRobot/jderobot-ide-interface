@@ -7,7 +7,7 @@ import { customSearchKeymap } from '@rigstech/codemirror-vscodesearch';
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import CodeMirror, { keymap } from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyledCodeContainer } from "./CodeMirror.styles";
 import SearchPanel from "./CustomSearch";
 
@@ -42,10 +42,13 @@ const FileEditor = ({
   const language = new Compartment(),
     tabSize = new Compartment();
 
-  simpleWebSocketTransport("ws://localhost:7163/lsp/python").then((transport) => {
-    clientRef.current = new LSPClient({ extensions: languageServerExtensions() }).connect(transport)
-    setA(true)
-  })
+  useEffect(() => {
+    simpleWebSocketTransport("ws://localhost:7163/lsp/python").then((transport) => {
+      clientRef.current = new LSPClient({ extensions: languageServerExtensions() }).connect(transport)
+      setA(true)
+    })
+  }, [lang]);
+
 
   if (!a || clientRef === null) {
     return (

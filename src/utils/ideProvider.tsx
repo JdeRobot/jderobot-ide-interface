@@ -224,7 +224,7 @@ export const IdeProvider = ({
   }, []);
 
   useEffect(() => {
-    console.warn(ideState.availableWorlds)
+    console.warn(ideState.availableWorlds, ideState.manager)
   }, [ideState.availableWorlds]);
 
   useEffect(() => {
