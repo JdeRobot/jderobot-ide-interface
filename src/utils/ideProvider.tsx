@@ -71,7 +71,6 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
     case IdeContextActions.WORLD_LIST_CHANGE: {
       return {
         ...state,
-        world: action.availableWorlds ? action.availableWorlds[0] : undefined,
         availableWorlds: action.availableWorlds ?? [],
       };
     }
@@ -230,6 +229,13 @@ export const IdeProvider = ({
       dispatch({ type: IdeContextActions.WORLD_CHANGE, world });
     }
   }, [ideState.manager?.getWorld()]);
+
+  useEffect(() => {
+    if (ideState.manager && ideState.availableWorlds.length > 0) {
+      const world = ideState.availableWorlds[0];
+      dispatch({ type: IdeContextActions.WORLD_CHANGE, world });
+    }
+  }, [ideState.manager, ideState.availableWorlds]);
 
   const connect = (desiredState?: string, callback?: () => void) => {
     startLoading();
