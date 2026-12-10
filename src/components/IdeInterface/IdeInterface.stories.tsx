@@ -1,6 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-webpack5";
-import { SaveIcon } from "Assets";
-import { VncViewer } from "Components";
 import { Entry, ExplorerEntry, ExtraApi } from "Types";
 import IdeInterface from "./IdeInterface";
 
@@ -72,52 +70,6 @@ const api: ExtraApi = {
   },
 };
 
-const gazeboViewer = {
-  component: <VncViewer commsManager={null} port={6080} />,
-  icon: <SaveIcon />,
-  name: "Gazebo",
-  active: true,
-  activate: () => { },
-};
-
-const terminalViewer = {
-  component: (
-    <VncViewer
-      commsManager={null}
-      port={1108}
-      message={"Click Play to connect "}
-    />
-  ),
-  icon: <SaveIcon />,
-  name: "Terminal",
-  group: "a",
-  active: true,
-  activate: () => { },
-};
-
-const terminalViewer2 = {
-  component: (
-    <VncViewer
-      commsManager={null}
-      port={1108}
-      message={"Click Play to connect to the Robotics Backend"}
-    />
-  ),
-  icon: <SaveIcon />,
-  name: "Terminal 2",
-  active: true,
-  group: "b",
-  activate: () => { },
-};
-
-const terminalViewer3 = {
-  component: <VncViewer commsManager={null} port={1108} message={"3"} />,
-  icon: <SaveIcon />,
-  name: "Terminal 3",
-  active: true,
-  group: "b",
-  activate: () => { },
-};
 
 export const Main: Story = {
   render: (args) => (

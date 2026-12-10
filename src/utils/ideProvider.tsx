@@ -141,7 +141,7 @@ interface IdeProviderProps {
   };
   listWorlds: (project: string) => Promise<string[]>;
   connectExtra: () => void;
-  useTools: (manager: CommsManager | null, drivers: string[]) => ViewersEntry[];
+  useTools: (drivers: string[]) => ViewersEntry[];
   getUserZip: (id: string, entrypoint: Entry, user?: string) => Promise<JSZip>;
   getExtraZip: (id: string, entrypoint: Entry, language?: string) => Promise<JSZip>;
   getWorldConfig: (id: string, world: string) => Promise<any>;
@@ -165,7 +165,7 @@ export const IdeProvider = ({
 }: IdeProviderProps) => {
   const { warning, error } = useError();
   const [ideState, dispatch] = useReducer(reducer, initialState);
-  const tools = useTools(ideState.manager, ideState.drivers)
+  const tools = useTools(ideState.drivers)
   const toggleTools = getToolsUtils(tools)
 
   const isCodeUpdatedRef = useRef<boolean>(false);
@@ -184,7 +184,6 @@ export const IdeProvider = ({
 
   const getWorldList = async (project: string) => {
     const list = await listWorlds(project);
-    console.warn(list)
     dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE, availableWorlds: list });
   };
 

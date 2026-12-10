@@ -1,5 +1,6 @@
+/* eslint-disable react/react-in-jsx-scope */
 import { Activity, useEffect } from "react";
-import { Terminal as StyledTerminal } from "./VncViewer.styles";
+import { Terminal as StyledTerminal } from "./SSHConsole.styles";
 
 import { AttachAddon } from "@xterm/addon-attach";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
@@ -8,19 +9,48 @@ import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
 import { useXTerm } from "react-xtermjs";
-import { useTheme } from "Utils";
+import { contrastSelector, useIDE, useTheme } from "Utils";
 
-const Console = ({ visible }: { visible: boolean }) => {
+const enabled = (state?: string): boolean => {
+  if (
+    state === "tools_ready" ||
+    state === "application_running" ||
+    state === "paused"
+  ) {
+    return true;
+  }
+
+  return false;
+};
+
+const Console = ({
+  ip,
+  visible,
+}: {
+  ip?: string;
+  visible?: boolean;
+}) => {
   const th = useTheme();
+  const IDE = useIDE();
   const { instance, ref } = useXTerm();
 
+  const text = contrastSelector(
+    th.palette.text,
+    th.palette.darkText,
+    th.palette.bg,
+  );
+
+
   useEffect(() => {
+    if (!enabled(IDE.ram_state)) return;
     if (instance === null) return;
-    console.warn(instance);
+    if (ref.current === null) return;
+
+    console.warn(instance, ref.current);
     const cols = instance.cols;
     const rows = instance.rows;
 
-    const ws = new WebSocket(`ws://localhost:7163/console`);
+    const ws = new WebSocket(`ws://${ip ? ip : "127.0.0.1"}:7163/console`);
     ws.binaryType = "arraybuffer";
     ws.onopen = () => {
       instance.focus();
@@ -53,19 +83,19 @@ const Console = ({ visible }: { visible: boolean }) => {
       ws.send(binaryMsg);
     });
 
-    // Handle resize event
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [ref, instance]);
+    const resizeObserver = new ResizeObserver(handleResize);
+
+    resizeObserver.observe(ref.current);
+    ref.current.focus();
+  }, [ref, instance, IDE.ram_state]);
 
   return (
     <Activity mode={visible ? "visible" : "hidden"}>
       <StyledTerminal
         ref={ref}
         bg={th.palette.bg}
-        color={th.palette.text}
+        color={text}
+        scroll={th.palette.primary}
         roundness={th.roundness}
       />
     </Activity>
