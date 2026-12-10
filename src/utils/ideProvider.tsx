@@ -195,6 +195,7 @@ export const IdeProvider = ({
 
       // Reset world list
       if (e.detail.state == states.IDLE) {
+        console.log("Reset world list")
         dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE });
       }
     }
@@ -225,7 +226,7 @@ export const IdeProvider = ({
 
   useEffect(() => {
     console.warn(ideState.availableWorlds, ideState.manager)
-  }, [ideState.availableWorlds]);
+  }, [ideState.manager]);
 
   useEffect(() => {
     if (ideState.manager) {
