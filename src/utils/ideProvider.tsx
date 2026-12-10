@@ -65,14 +65,14 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
     case IdeContextActions.WORLD_CHANGE: {
       return {
         ...state,
-        world: state.world,
+        world: action.world,
       };
     }
     case IdeContextActions.WORLD_LIST_CHANGE: {
       return {
         ...state,
-        world: state.availableWorlds ? state.availableWorlds[0] : undefined,
-        availableWorlds: state.availableWorlds ?? [],
+        world: action.availableWorlds ? action.availableWorlds[0] : undefined,
+        availableWorlds: action.availableWorlds ?? [],
       };
     }
     case IdeContextActions.WORLD_LIST_RESET: {
@@ -114,7 +114,7 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
     case IdeContextActions.FILE_EXECUTE: {
       return {
         ...state,
-        runningFile: { file: state.openFile, content: action.runningContent },
+        runningFile: { file: action.file, content: action.runningContent },
       };
     }
   }
@@ -223,14 +223,6 @@ export const IdeProvider = ({
       clearTimeouts([timeoutRef, connectTimeoutRef, saveTimeoutRef]);
     };
   }, []);
-
-  useEffect(() => {
-    console.warn(ideState.availableWorlds, ideState.manager)
-  }, [ideState.manager]);
-
-  useEffect(() => {
-    console.warn(ideState.availableWorlds, ideState.manager)
-  }, [ideState.availableWorlds]);
 
   useEffect(() => {
     if (ideState.manager) {
