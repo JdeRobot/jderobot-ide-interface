@@ -224,6 +224,10 @@ export const IdeProvider = ({
   }, []);
 
   useEffect(() => {
+    console.warn(ideState.availableWorlds)
+  }, [ideState.availableWorlds]);
+
+  useEffect(() => {
     if (ideState.manager) {
       const world = ideState.manager.getWorld()
       console.log("Change World", world);

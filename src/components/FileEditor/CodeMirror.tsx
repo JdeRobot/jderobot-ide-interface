@@ -5,10 +5,10 @@ import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import { customSearchKeymap } from '@rigstech/codemirror-vscodesearch';
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
-import { keymap } from "@uiw/react-codemirror";
+import CodeMirror, { keymap } from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { useRef, useState } from "react";
-import { StyledCodeMirror } from "./CodeMirror.styles";
+import { StyledCodeContainer } from "./CodeMirror.styles";
 import SearchPanel from "./CustomSearch";
 
 function simpleWebSocketTransport(uri: string): Promise<Transport> {
@@ -49,16 +49,40 @@ const FileEditor = ({
 
   if (!a || clientRef === null) {
     return (
-      <StyledCodeMirror
+      <StyledCodeContainer>
+
+        <CodeMirror
+          value={fileContent}
+          theme={vscodeDark}
+          onChange={(newContent: any) => {
+            setFileContent(newContent);
+            // TODO: analytics
+            // if (onCodeChange) {
+            //   onCodeChange();
+            // }
+          }}
+          extensions={[
+            basicSetup,
+            language.of(python()),
+            tabSize.of(EditorState.tabSize.of(8)),
+            search({ createPanel: (view) => new SearchPanel(view) }),
+            keymap.of([
+              searchKeymap as any,
+              // Your other keymaps...
+              ...customSearchKeymap
+            ]),
+          ]}
+        />
+      </StyledCodeContainer>
+    );
+  }
+
+  return (
+    <StyledCodeContainer>
+
+      <CodeMirror
         value={fileContent}
         theme={vscodeDark}
-        onChange={(newContent: any) => {
-          setFileContent(newContent);
-          // TODO: analytics
-          // if (onCodeChange) {
-          //   onCodeChange();
-          // }
-        }}
         extensions={[
           basicSetup,
           language.of(python()),
@@ -69,30 +93,10 @@ const FileEditor = ({
             // Your other keymaps...
             ...customSearchKeymap
           ]),
+          clientRef.current.plugin("file:///some/file.ts", "python")
         ]}
-        style={{ height: "100%" }}
       />
-    );
-  }
-
-  return (
-    <StyledCodeMirror
-      value={fileContent}
-      theme={vscodeDark}
-      extensions={[
-        basicSetup,
-        language.of(python()),
-        tabSize.of(EditorState.tabSize.of(8)),
-        search({ createPanel: (view) => new SearchPanel(view) }),
-        keymap.of([
-          searchKeymap as any,
-          // Your other keymaps...
-          ...customSearchKeymap
-        ]),
-        clientRef.current.plugin("file:///some/file.ts", "python")
-      ]}
-      style={{ height: "100%" }}
-    />
+    </StyledCodeContainer>
   );
 }
 export default FileEditor;

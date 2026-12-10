@@ -1,9 +1,13 @@
-import CodeMirror from "@uiw/react-codemirror";
 import styled from "styled-components";
 
-export const StyledCodeMirror = styled(CodeMirror)`
-    width: 100%;
+export const StyledCodeContainer = styled.div`
+
     height: 100%;
+    width: 100%;
+
+    .cm-theme {
+      height: 100%;
+    }
 
     .cm-editor {
       height: 100%;
