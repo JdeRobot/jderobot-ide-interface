@@ -8,9 +8,9 @@ import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
 import CodeMirror, { keymap } from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef, useState } from "react";
+import { useIDE, useTheme } from "Utils";
 import { StyledCodeContainer } from "./CodeMirror.styles";
 import SearchPanel from "./CustomSearch";
-import { useIDE, useTheme } from "Utils";
 
 function simpleWebSocketTransport(uri: string): Promise<Transport> {
   let handlers: ((value: string) => void)[] = []
@@ -65,7 +65,7 @@ const FileEditor = ({
     ]),
   ]
 
-  if (load && clientRef !== null) {
+  if (!(!load || clientRef === null)) {
     extensions.concat([clientRef.current.plugin("file:///some/file.ts", "python")])
   }
 
