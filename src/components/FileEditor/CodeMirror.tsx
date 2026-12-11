@@ -72,7 +72,9 @@ const FileEditor = ({
         search({ createPanel: view => new SearchPanel(view) }),
         keymap.of([
             ...searchKeymap,
-            {key: "Shift-Ctrl-l", run: () => {console.log("Lint"); return true}}
+            {key: "Shift-Ctrl-l", run: () => {console.log("Lint"); return true}},
+            {key: "Shift-Ctrl-l", run: () => {console.log("Lint"); return true}},
+            {key: "Ctrl-s", run: () => {saveFile(); return true}},
         ]),
         keymap.of(searchKeymap),
     ];
@@ -89,11 +91,11 @@ const FileEditor = ({
     }
 
     
-    useEffect(() => {
-      if (!(!load || clientRef === null)) {
-          extensions.push(clientRef.current.plugin(`file://${IDE.file}`, lang));
-      }
-    }, [IDE.file, load]);
+    if (!(!load || clientRef === null)) {
+        extensions.push(clientRef.current.plugin(`file://${IDE.file}`, lang));
+    }
+    // useEffect(() => {
+    // }, [IDE.file, load]);
 
     return (
         <StyledCodeContainer
