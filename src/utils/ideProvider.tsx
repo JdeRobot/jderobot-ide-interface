@@ -226,7 +226,7 @@ export const IdeProvider = ({
   useEffect(() => {
     console.warn(ideState.manager, ideState.world)
     if (ideState.manager && ideState.world) {
-      changeWorld(ideState.world)
+      startWorld(ideState.world)
     }
   }, [ideState.manager, ideState.world]);
 
@@ -349,26 +349,19 @@ export const IdeProvider = ({
     });
   }
 
-  const changeWorld = async (world: string) => {
+  const startWorld = async (world: string) => {
+    const manager = ideState.manager;
+    let config;
+    
     try {
-      // Launch if new world selected
-      if (world !== ideState.world) {
-        if (ideState.world) await killWorld();
-        await startWorld(world);
-        console.log("Launch world successful");
-      }
+      config = await getWorldConfig(id, world);
     } catch (e: unknown) {
       if (e instanceof Error) {
         console.error("Unable to retrieve world config: " + e.message);
         error("Unable to retrieve world config: " + e.message);
       }
+      return
     }
-  };
-
-  const startWorld = async (world: string) => {
-    const manager = ideState.manager;
-
-    const config = await getWorldConfig(id, world);
 
     await manager.launchWorld(config.world);
     console.log("World launched!");
@@ -555,8 +548,12 @@ export const IdeProvider = ({
     publish("resetFileContents");
   };
 
-  const setWorld = (world: string) => {
-    dispatch({ type: IdeContextActions.WORLD_CHANGE, world: world });
+  const setWorld = async (world: string) => {
+    // Launch if new world selected
+    if (world !== ideState.world) {
+      if (ideState.world) await killWorld();
+      dispatch({ type: IdeContextActions.WORLD_CHANGE, world: world });
+    }
   };
 
   const setFile = (file: Entry) => {
