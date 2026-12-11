@@ -37,10 +37,11 @@ export interface ExtraApi {
 export interface ViewersEntry {
     component: ReactNode;
     icon: ReactNode;
+    id: string;
     name: string;
     active: boolean;
+    order: number;
     group?: string;
-    activate: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface Entry {

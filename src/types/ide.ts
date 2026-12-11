@@ -12,6 +12,7 @@ export type ArrayResource<T> = Resource<T> & {
   list: () => T[];
 }
 
+
 export type IdeContext = {
   id: string;
   name: string;
@@ -20,6 +21,10 @@ export type IdeContext = {
   world: Resource<string | undefined>;
   tools: ViewersEntry[];
   toggleTools: ArrayResource<string>;
+  toolState: {
+    set: (id:string) => void;
+    get: (id:string) => boolean;
+  },
   file: {
     set: (file: Entry) => void;
   }
@@ -41,7 +46,7 @@ export type IdeContextStates = {
 export type IdeInternalContextStates = {
   world?: string;
   layout: Layout;
-  drivers: string[];
+  drivers: ViewersEntry[];
   toggleTool?: string;
   openFile?: Entry;
   runningFile?: {file:Entry, content:JSZip};

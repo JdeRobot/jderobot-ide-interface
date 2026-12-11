@@ -20,6 +20,7 @@ enum IdeContextActions {
   FILE_EXECUTE = "file_execute",
   TOGGLE_TOOL = "toggle_tool",
   CHANGE_DRIVERS = "changed_drivers",
+  TOOL_VISIBILITY = "toggle_tool_visibility",
 }
 
 interface IdeContextAction {
@@ -30,95 +31,11 @@ interface IdeContextAction {
   availableWorlds?: string[];
   layout?: Layout;
   drivers?: string[];
+  toolId?: string;
   toggleTool?: string;
   user?: string;
   openFile?: Entry;
   runningContent?: JSZip;
-}
-
-function reducer(state: IdeFullContextStates, action: IdeContextAction) {
-  switch (action.type) {
-    case IdeContextActions.LAYOUT_CHANGE: {
-      return {
-        ...state,
-        layout: action.layout ?? "both",
-      };
-    }
-    case IdeContextActions.TOGGLE_TOOL: {
-      return {
-        ...state,
-        toggleTool: action.toggleTool,
-      };
-    }
-    case IdeContextActions.CHANGE_DRIVERS: {
-      return {
-        ...state,
-        drivers: action.drivers ?? [],
-      };
-    }
-    case IdeContextActions.USER_CHANGE: {
-      return {
-        ...state,
-        user: action.user,
-      };
-    }
-    case IdeContextActions.WORLD_CHANGE: {
-      console.log("Change World", action.world);
-      return {
-        ...state,
-        world: action.world,
-      };
-    }
-    case IdeContextActions.WORLD_LIST_CHANGE: {
-      return {
-        ...state,
-        availableWorlds: action.availableWorlds ?? [],
-      };
-    }
-    case IdeContextActions.WORLD_LIST_RESET: {
-      return {
-        ...state,
-        availableWorlds: [],
-      };
-    }
-    case IdeContextActions.MANAGER_UPDATE: {
-      return {
-        ...state,
-        manager: action.manager ?? null,
-      };
-    }
-    case IdeContextActions.STATE_UPDATE: {
-      return {
-        ...state,
-        ram_state: action.ram_state ?? states.IDLE,
-      };
-    }
-    case IdeContextActions.DO_ACTION: {
-      return {
-        ...state,
-        loading: true,
-      };
-    }
-    case IdeContextActions.END_ACTION: {
-      return {
-        ...state,
-        loading: false,
-      };
-    }
-    case IdeContextActions.FILE_CHANGE: {
-      return {
-        ...state,
-        openFile: action.openFile,
-      };
-    }
-    case IdeContextActions.FILE_EXECUTE: {
-      return {
-        ...state,
-        runningFile: { file: state.openFile, content: action.runningContent },
-      };
-    }
-  }
-  throw Error("Unknown action: " + action.type);
 }
 
 const initialState: IdeFullContextStates = {
@@ -136,12 +53,12 @@ interface IdeProviderProps {
   managerAddress: string;
   supportedLangEntrypoints: string[];
   extraEntrypoints: string[];
+  supportedTools:ViewersEntry[];
   analytics?: {
     execution?: (id: string, event: string) => void;
   };
   listWorlds: (project: string) => Promise<string[]>;
   connectExtra: () => void;
-  useTools: (drivers: string[]) => ViewersEntry[];
   getUserZip: (id: string, entrypoint: Entry, user?: string) => Promise<JSZip>;
   getExtraZip: (id: string, entrypoint: Entry, language?: string) => Promise<JSZip>;
   getWorldConfig: (id: string, world: string) => Promise<any>;
@@ -154,10 +71,10 @@ export const IdeProvider = ({
   managerAddress,
   extraEntrypoints,
   supportedLangEntrypoints,
+  supportedTools,
   analytics,
   listWorlds,
   connectExtra,
-  useTools,
   getUserZip,
   getExtraZip,
   getWorldConfig,
@@ -165,14 +82,151 @@ export const IdeProvider = ({
 }: IdeProviderProps) => {
   const { warning, error } = useError();
   const [ideState, dispatch] = useReducer(reducer, initialState);
-  const tools = useTools(ideState.drivers)
-  const toggleTools = getToolsUtils(tools)
+  const toggleTools = getToolsUtils(ideState.drivers)
 
   const isCodeUpdatedRef = useRef<boolean>(false);
   const hasTriedToConnect = useRef(false);
   const timeoutRef = useRef<number | null>(null);
   const connectTimeoutRef = useRef<number | null>(null);
   const saveTimeoutRef = useRef<number | null>(null);
+
+  function reducer(state: IdeFullContextStates, action: IdeContextAction) {
+    switch (action.type) {
+      case IdeContextActions.LAYOUT_CHANGE: {
+        return {
+          ...state,
+          layout: action.layout ?? "both",
+        };
+      }
+      case IdeContextActions.TOGGLE_TOOL: {
+        if (action.toggleTool === undefined) {
+          return state
+        }
+
+        // Get old group visibility
+        let oldVis = false;
+        for (const driver of state.drivers) {
+          if (driver.name === state.toggleTool) {
+            oldVis = driver.active
+          }
+        }
+
+        const nextDrivers = state.drivers.map(driver => {
+          if (driver.name === action.toggleTool) {
+            return {
+              ...driver,
+              active: oldVis,
+            };
+          } else {
+            return driver;
+          }
+        });
+
+        return {
+          ...state,
+          toggleTool: action.toggleTool,
+          drivers: nextDrivers,
+        };
+      }
+      case IdeContextActions.TOOL_VISIBILITY: {
+        if (action.toolId === undefined) {
+          return state
+        }
+        const nextDrivers = state.drivers.map(driver => {
+          if (driver.id === action.toolId) {
+            return {
+              ...driver,
+              active: !driver.active,
+            };
+          } else {
+            return driver;
+          }
+        });
+
+        return {
+          ...state,
+          drivers: nextDrivers,
+        };
+      }
+      case IdeContextActions.CHANGE_DRIVERS: {
+        const drivers = action.drivers ?? []
+        const tools = []
+        for (const driver of drivers) {
+          for (const supportedTool of supportedTools) {
+            if (supportedTool.id === driver) {
+              tools.push(supportedTool)
+            }
+          }
+        }
+        return {
+          ...state,
+          drivers: tools.sort((a, b) => a.order - b.order),
+        };
+      }
+      case IdeContextActions.USER_CHANGE: {
+        return {
+          ...state,
+          user: action.user,
+        };
+      }
+      case IdeContextActions.WORLD_CHANGE: {
+        console.log("Change World", action.world);
+        return {
+          ...state,
+          world: action.world,
+        };
+      }
+      case IdeContextActions.WORLD_LIST_CHANGE: {
+        return {
+          ...state,
+          availableWorlds: action.availableWorlds ?? [],
+        };
+      }
+      case IdeContextActions.WORLD_LIST_RESET: {
+        return {
+          ...state,
+          availableWorlds: [],
+        };
+      }
+      case IdeContextActions.MANAGER_UPDATE: {
+        return {
+          ...state,
+          manager: action.manager ?? null,
+        };
+      }
+      case IdeContextActions.STATE_UPDATE: {
+        return {
+          ...state,
+          ram_state: action.ram_state ?? states.IDLE,
+        };
+      }
+      case IdeContextActions.DO_ACTION: {
+        return {
+          ...state,
+          loading: true,
+        };
+      }
+      case IdeContextActions.END_ACTION: {
+        return {
+          ...state,
+          loading: false,
+        };
+      }
+      case IdeContextActions.FILE_CHANGE: {
+        return {
+          ...state,
+          openFile: action.openFile,
+        };
+      }
+      case IdeContextActions.FILE_EXECUTE: {
+        return {
+          ...state,
+          runningFile: { file: state.openFile, content: action.runningContent },
+        };
+      }
+    }
+    throw Error("Unknown action: " + action.type);
+  }
 
   const clearTimeouts = (timeoutsRef: RefObject<number | null>[]) => {
     for (const element of timeoutsRef) {
@@ -571,17 +625,34 @@ export const IdeProvider = ({
     // publish("changeToolGroup", { tool: toolName });
   };
 
+  const setToolState = (id: string) => {
+    dispatch({ type: IdeContextActions.TOOL_VISIBILITY, toolId: id });
+  };
+
+  const getToolState = (id: string) => {
+    for (const driver of ideState.drivers) {
+      if (driver.id === id) {
+        return driver.active
+      }
+    }
+    return false
+  };
+
   return (
     <IdeContext.Provider
       value={{
         id,
         name,
-        tools,
+        tools: ideState.drivers,
         ram_state: ideState.ram_state,
         loading: ideState.loading,
         availableWorlds: ideState.availableWorlds,
         manager: ideState.manager,
         connect: connect,
+        toolState: {
+          set: setToolState,
+          get: getToolState,
+        },
         file: { set: setFile },
         world: { set: setWorld, resource: ideState.world },
         layout: { set: setLayout, resource: ideState.layout },

@@ -9,6 +9,10 @@ const defaultContext: IdeContext = {
   manager: null,
   loading: false,
   tools: [],
+  toolState: {
+    set: () => {},
+    get: () => false,
+  },
   world: {
     set: async () => {},
     resource: undefined,

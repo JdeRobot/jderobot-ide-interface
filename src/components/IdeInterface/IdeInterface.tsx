@@ -135,24 +135,6 @@ const ViewersContainer = ({
 }) => {
   const theme = useTheme();
   const IDE = useIDE();
-  const [visibility, setVisibility] = useState<boolean[]>(IDE.tools.map(viewer => viewer.active));
-
-  useEffect(() => {
-    setVisibility(IDE.tools.map(viewer => viewer.active))
-  }, [IDE.tools]);
-
-  const toggleVisibility = (index: number) => {
-    IDE.tools[index].activate(!visibility[index]);
-    setVisibility(
-      visibility.map((state, i) => {
-        if (index === i) {
-          return !state;
-        } else {
-          return state;
-        }
-      }),
-    );
-  };
 
   let toggleGroup: string | undefined = undefined;
   const groups: string[] = [];
@@ -168,40 +150,6 @@ const ViewersContainer = ({
     }
   }
 
-  useEffect(() => {
-    let isVisible = false;
-    let newIndex = 0;
-
-    const vis = visibility;
-
-    if (toggleGroup === undefined) {
-      return;
-    }
-
-    for (let index = 0; index < IDE.tools.length; index++) {
-      const element = IDE.tools[index];
-      if (element.group === toggleGroup) {
-        if (visibility[index]) {
-          isVisible = true;
-          vis[index] = false;
-          IDE.tools[index].activate(false);
-        }
-        if (element.name === IDE.toggleTools.resource) {
-          newIndex = index;
-        }
-      }
-    }
-    if (isVisible) {
-      vis[newIndex] = true;
-      IDE.tools[newIndex].activate(true);
-      setVisibility(
-        visibility.map((state, i) => {
-          return vis[i];
-        }),
-      );
-    }
-  }, [IDE.toggleTools.resource]);
-
   const Separator = (
     <StyledSeparator bg={theme.palette?.primary} hover={theme.palette?.secondary} orientation="horizontal" />
   );
@@ -210,21 +158,24 @@ const ViewersContainer = ({
     return <></>;
   }
 
+  const visibles = IDE.tools.filter((obj) => obj.active).length;
+  let actives = 0;
+
   return (
     <StyledPanel minSize="25%" id="viewers">
       <StyledViewerMenu bgColor={theme.palette?.primary} style={{ gridArea: "header" }}>
         <StyledButtonsContainer>
-          {IDE.tools.map((viewer, i) => {
+          {IDE.tools.map((viewer) => {
             if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
               return (
                 <Button
-                  key={`viewer${i}`}
-                  active={visibility[i]}
+                  key={viewer.id}
+                  active={viewer.active}
                   variant="tab"
                   isLabel={false}
                   title={`Toggle ${viewer.name}`}
                   id={`${viewer.name}-toggle`}
-                  onClick={() => toggleVisibility(i)}
+                  onClick={() => IDE.toolState.set(viewer.id)}
                 >
                   {viewer.icon}
                 </Button>
@@ -234,23 +185,23 @@ const ViewersContainer = ({
         </StyledButtonsContainer>
       </StyledViewerMenu>
       <ToggleGroup orientation="vertical" style={{ gridArea: "content" }}>
-        {IDE.tools.map((viewer, i) => {
+        {IDE.tools.map((viewer) => {
           if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
+            actives += 1
             return (
               <>
-                <RoundedPanel id={visibility[i] ? viewer.name : `h-${viewer.name}`}>{viewer.component}</RoundedPanel>
-                {
-                  visibility[i] &&
+                <RoundedPanel id={viewer.active ? viewer.name : `h-${viewer.name}`}>{viewer.component}</RoundedPanel>
+                {viewer.active && actives !== visibles - 1 && (
                   <>
-                    {i !== IDE.tools.length - 1 && <>{Separator}</>}
+                    {Separator}
                   </>
-                }
+                )}
               </>
             )
           }
         }
         )}
-        {visibility.filter(Boolean).length === 0 && (
+        {visibles === 0 && (
           <StyledSplashViewers bgColor={theme.palette.bg} roundness={theme.viewRoundness}>
             {splashIcon}
           </StyledSplashViewers>
