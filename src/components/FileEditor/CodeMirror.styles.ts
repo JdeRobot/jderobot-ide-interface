@@ -1,6 +1,17 @@
 import styled from "styled-components";
+const primaryColor = "#666";
 
-export const StyledCodeContainer = styled.div`
+interface StyledContainerProps {
+  bg?: string;
+  border?: string;
+  hover?: string;
+  active?: string;
+  warn?: string;
+  err?: string;
+  roundness?: number;
+}
+
+export const StyledCodeContainer = styled.div<StyledContainerProps>`
 
     height: 100%;
     width: 100%;
@@ -16,76 +27,73 @@ export const StyledCodeContainer = styled.div`
 
     .cm-panels:has(.cm-search-custom) {
         position: absolute;
-        top: 8px;
-        right: 8px !important;
+        top: 0;
+        right: 0 !important;
         left: unset !important;
-        border-radius: 8px !important;
+        border-radius: 0 0 0 ${(p) => p.roundness ?? 8}px !important;
         width: fit-content;
-        background: rgba(0, 0, 0, 0.45);
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: ${(p) => p.border ?? primaryColor};
+        color: black;
 
         .cm-search-custom {
-            padding: 8px;
+            padding: ${(p) => p.roundness ?? 8}px;
             display: grid;
             gap: 8px;
             grid-template-columns: 15rem 24px 24px 24px 24px 24px 24px 24px;
         }
 
         button {
-            color: white;
+            color: black;
         }
 
         .cm-textfield {
-            border-radius: 8px;
+            border-radius: ${(p) => p.roundness ?? 8}px;
             background: rgba(255, 255, 255, 0.15);
             outline: none;
             &:focus {
-                border-color: #ffa726;
+                border-color: ${(p) => p.hover ?? primaryColor};
             }
         }
 
         .active {
-            background: rgba(255, 167, 38, 0.45) !important;
+            background: ${(p) => p.active ?? primaryColor} !important;
             opacity: 1 !important;
         }
 
         .cm-button {
             background: unset;
-            border-radius: 8px;
+            border-radius: ${(p) => p.roundness ?? 8}px;
             border: none;
             width: 24px;
             height: 24px;
             padding: 2px;
             opacity: 0.5;
+            color: black;
             &:hover {
                 opacity: 1;
-                background: rgba(255, 255, 255, 0.15);
+                background: ${(p) => p.hover ?? primaryColor};
             }
         }
     }
 
     .cm-tooltip-autocomplete {
         padding: 8px;
+        border: 2px solid ${(p) => p.border ?? primaryColor};
         border-radius: 8px !important;
         width: fit-content;
-        background: rgba(0, 0, 0, 0.45) !important;
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: ${(p) => p.bg ?? primaryColor} !important;
 
         & > ul {
-            border-radius: 8px !important;
+            border-radius: ${(p) => p.roundness ?? 8}px !important;
             & > li {
-                margin: 8px 0;
-                border-radius: 8px !important;
+                margin: ${(p) => p.roundness ?? 8}px 0;
+                border-radius: ${(p) => p.roundness ?? 8}px !important;
                 height: 24px;
                 display: flex;
                 flex-direction: row;
                 align-content: center;
                 align-items: center;
-                padding: 0 8px;
+                padding: 0 ${(p) => p.roundness ?? 8}px;
             }
 
             & > li[aria-selected] {
@@ -104,12 +112,10 @@ export const StyledCodeContainer = styled.div`
 
     .cm-tooltip-hover:has(.cm-tooltip-lint) {
         padding: 0 !important;
-        border-radius: 8px !important;
+        border-radius:  ${(p) => p.roundness ?? 8}px !important;
+        border: 2px solid ${(p) => p.border ?? primaryColor};
         width: fit-content;
-        background: rgba(0, 0, 0, 0.45) !important;
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: ${(p) => p.bg ?? primaryColor} !important;
         font-family:
             system-ui,
             -apple-system,
@@ -127,17 +133,20 @@ export const StyledCodeContainer = styled.div`
         & .cm-tooltip-lint {
             margin: 0 !important;
             & .cm-diagnostic-error {
-                border-left: 8px solid rgb(221, 17, 17);
+                border-left: ${(p) => p.roundness ?? 8}px solid ${(p) => p.err ?? primaryColor};
+                border-right: ${(p) => p.roundness ?? 8}px solid ${(p) => p.err ?? primaryColor};
+                background: ${(p) => p.err ?? primaryColor};
             }
 
             & .cm-diagnostic-warning {
-                border-left: 8px solid rgb(242, 255, 0);
+                border-left: ${(p) => p.roundness ?? 8}px solid ${(p) => p.warn ?? primaryColor};
+                border-right: ${(p) => p.roundness ?? 8}px solid ${(p) => p.warn ?? primaryColor};
+                background: ${(p) => p.warn ?? primaryColor};
             }
 
-            border-radius: 8px !important;
+            border-radius: ${(p) => p.roundness ?? 8}px !important;
             overflow: hidden;
             & > li {
-                margin-right: 8px;
                 height: 24px;
                 display: flex;
                 flex-direction: row;
@@ -149,14 +158,12 @@ export const StyledCodeContainer = styled.div`
 
     .cm-tooltip-hover:has(div) {
         /* padding: 8px; */
-        border-radius: 8px !important;
+        border-radius: ${(p) => p.roundness ?? 8}px !important;
+        border: 2px solid ${(p) => p.border ?? primaryColor};
         width: fit-content;
         max-width: 60rem;
         max-height: 40rem;
-        background: rgba(0, 0, 0, 0.85) !important;
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: ${(p) => p.bg ?? primaryColor} !important;
         overflow: auto;
         font-family:
             system-ui,
@@ -173,10 +180,14 @@ export const StyledCodeContainer = styled.div`
         padding: 1rem 0;
 
         & div {
-            padding: 0 8px !important;
+            padding: 0 ${(p) => p.roundness ?? 8}px !important;
+            & .cm-tooltip-lint {
+              border-radius:  0 !important;
+            }
         }
         & a {
-            color: #ffa726;
+            color: ${(p) => p.border ?? primaryColor} !important;
         }
+
     }
 `;
