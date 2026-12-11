@@ -189,7 +189,6 @@ export const IdeProvider = ({
 
   const updateState = (e: unknown) => {
     const T = CustomEvent<{ detail: unknown }>;
-    console.warn(e)
     if (e instanceof T && e.detail.state) {
       dispatch({ type: IdeContextActions.STATE_UPDATE, ram_state: e.detail.state});
 
@@ -225,7 +224,6 @@ export const IdeProvider = ({
   }, []);
 
   useEffect(() => {
-    console.warn(ideState.manager, ideState.world)
     if (ideState.manager && ideState.world) {
       startWorld(ideState.world)
     }
@@ -541,7 +539,8 @@ export const IdeProvider = ({
   }
 
   const stopLoading = () => {
-    dispatch({ type: IdeContextActions.END_ACTION });
+    setTimeout(() => dispatch({ type: IdeContextActions.END_ACTION }), 500);
+    // dispatch({ type: IdeContextActions.END_ACTION });
   }
 
   const setLayout = (layout: Layout) => {
