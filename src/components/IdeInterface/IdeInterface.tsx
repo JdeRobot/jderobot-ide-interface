@@ -191,7 +191,7 @@ const ViewersContainer = ({
             return (
               <>
                 <RoundedPanel id={viewer.active ? viewer.name : `h-${viewer.name}`}>{viewer.component}</RoundedPanel>
-                {viewer.active && actives !== visibles - 1 && (
+                {viewer.active && actives < visibles  && (
                   <>
                     {Separator}
                   </>
