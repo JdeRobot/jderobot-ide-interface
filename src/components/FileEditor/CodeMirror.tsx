@@ -66,7 +66,7 @@ const FileEditor = ({
   ]
 
   if (!(!load || clientRef === null)) {
-    extensions.concat([clientRef.current.plugin("file:///some/file.ts", "python")])
+    extensions.push(clientRef.current.plugin("file:///some/file.ts", "python"))
   }
 
   return (
