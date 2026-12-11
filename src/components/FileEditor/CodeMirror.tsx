@@ -57,6 +57,8 @@ const FileEditor = ({
         <CodeMirror
           value={fileContent}
           theme={vscodeDark}
+          height="100%"
+          width="100%"
           onChange={(newContent: any) => {
             setFileContent(newContent);
             // TODO: analytics
@@ -84,6 +86,8 @@ const FileEditor = ({
     <StyledCodeContainer>
 
       <CodeMirror
+        height="100%"
+        width="100%"
         value={fileContent}
         theme={vscodeDark}
         extensions={[

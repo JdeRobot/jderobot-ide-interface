@@ -378,6 +378,7 @@ export const IdeProvider = ({
     await manager.terminateTools();
     await manager.terminateWorld();
     dispatch({ type: IdeContextActions.WORLD_CHANGE });
+    dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
   };
 
   const execute = async (save?: boolean): Promise<void> => {
