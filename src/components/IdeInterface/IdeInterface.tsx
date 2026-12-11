@@ -234,8 +234,9 @@ const ViewersContainer = ({
         </StyledButtonsContainer>
       </StyledViewerMenu>
       <ToggleGroup orientation="vertical" style={{ gridArea: "content" }}>
-        {/* {IDE.tools.map((viewer, i) => {
+        {IDE.tools.map((viewer, i) => {
           if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
+            return (<></>)
             return (
               <>
                 <RoundedPanel id={visibility[i] ? viewer.name : `h-${viewer.name}`}>{viewer.component}</RoundedPanel>
@@ -249,7 +250,7 @@ const ViewersContainer = ({
             )
           }
         }
-        )} */}
+        )}
         {visibility.filter(Boolean).length === 0 && (
           <StyledSplashViewers bgColor={theme.palette.bg} roundness={theme.viewRoundness}>
             {splashIcon}
