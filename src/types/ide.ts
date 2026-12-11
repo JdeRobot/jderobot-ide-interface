@@ -4,7 +4,7 @@ import type { Entry, ViewersEntry } from "Types";
 
 export type Layout = "only-editor" | "only-viewers" | "both";
 export type Resource<T> = {
-  set: (resource: T) => Promise<void>;
+  set: (resource: T) => void;
   resource: T,
 }
 

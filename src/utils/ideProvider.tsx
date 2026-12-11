@@ -63,6 +63,7 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
       };
     }
     case IdeContextActions.WORLD_CHANGE: {
+      console.log("Change World", action.world);
       return {
         ...state,
         world: action.world,
@@ -223,12 +224,10 @@ export const IdeProvider = ({
   }, []);
 
   useEffect(() => {
-    if (ideState.manager) {
-      const world = ideState.manager.getWorld()
-      console.log("Change World", world);
-      dispatch({ type: IdeContextActions.WORLD_CHANGE, world });
+    if (ideState.manager && ideState.world) {
+      changeWorld(ideState.world)
     }
-  }, [ideState.manager?.getWorld()]);
+  }, [ideState.manager, ideState.world]);
 
   useEffect(() => {
     if (ideState.manager && ideState.availableWorlds.length > 0) {
@@ -349,7 +348,7 @@ export const IdeProvider = ({
     });
   }
 
-  const setWorld = async (world: string) => {
+  const changeWorld = async (world: string) => {
     try {
       // Launch if new world selected
       if (world !== ideState.world) {
@@ -544,22 +543,26 @@ export const IdeProvider = ({
     dispatch({ type: IdeContextActions.END_ACTION });
   }
 
-  const setLayout = async (layout: Layout) => {
+  const setLayout = (layout: Layout) => {
     dispatch({ type: IdeContextActions.LAYOUT_CHANGE, layout: layout });
   };
 
-  const setUser = async (user?: string) => {
+  const setUser = (user?: string) => {
     dispatch({ type: IdeContextActions.USER_CHANGE, user: user });
     // userRef.current = user;
     publish("updateExplorer-Code", { project: id });
     publish("resetFileContents");
   };
 
+  const setWorld = (world: string) => {
+    dispatch({ type: IdeContextActions.FILE_CHANGE, world: world });
+  };
+
   const setFile = (file: Entry) => {
     dispatch({ type: IdeContextActions.FILE_CHANGE, file: file });
   };
 
-  const setToggleTool = async (toolName: string) => {
+  const setToggleTool = (toolName: string) => {
     dispatch({ type: IdeContextActions.TOGGLE_TOOL, toggleTool: toolName });
     // publish("changeToolGroup", { tool: toolName });
   };
