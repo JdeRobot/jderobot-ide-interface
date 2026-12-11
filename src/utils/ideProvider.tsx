@@ -224,6 +224,7 @@ export const IdeProvider = ({
   }, []);
 
   useEffect(() => {
+    console.warn(ideState.manager, ideState.world)
     if (ideState.manager && ideState.world) {
       changeWorld(ideState.world)
     }
@@ -232,7 +233,7 @@ export const IdeProvider = ({
   useEffect(() => {
     if (ideState.manager && ideState.availableWorlds.length > 0) {
       const world = ideState.availableWorlds[0];
-      dispatch({ type: IdeContextActions.WORLD_CHANGE, world });
+      setWorld(world)
     }
   }, [ideState.manager, ideState.availableWorlds]);
 
