@@ -1,10 +1,9 @@
 import { IdeInterface } from "./components";
 export default IdeInterface;
 
-export { VncViewer } from "./components";
+export { VncViewer, SSHConsole } from "./components";
 export { TheoryInterface } from "./components";
 export {
-  StatusBarCustomWorldSelector,
   StyledStatusBarEntry,
 } from "./components";
 export { ProgressBar } from "./components";
@@ -53,6 +52,8 @@ export {
   ErrorProvider,
   useError,
   contrastSelector,
+  IdeProvider,
+  useIDE
 } from "./utils";
 
 export type {

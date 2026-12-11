@@ -1,24 +1,20 @@
 export type {
-  Entry,
-  ExplorerEntry,
-  EditorsEntry,
-  ViewersEntry,
-  ExtraApi,
-  Layout,
-  ExtraEditorProps,
-  StatusBarComponents,
+  EditorsEntry, Entry,
+  ExplorerEntry, ExtraApi, ExtraEditorProps, Layout, StatusBarComponents, ViewersEntry
 } from "./fileTypes";
 
-export type { EventData, AccentColorEventData } from "./events";
+export type { AccentColorEventData, EventData } from "./events";
 
-export type { Error } from "./error";
+export type { EditorKeybind, ExtraSnippets, Snippet } from "./editor";
 export { ErrorType } from "./error";
+export type { Error } from "./error";
+export type { IdeContext, IdeFullContextStates } from "./ide";
+export type { ModalInputSelectIconEntry, ModelRowTypes } from "./modal";
 export type { Options } from "./options";
 export type { Theme } from "./theme";
-export type { ModelRowTypes, ModalInputSelectIconEntry } from "./modal";
-export type { EditorKeybind, Snippet, ExtraSnippets } from "./editor";
 export type {
   CarouselData,
   TimelineComparisonEntry,
-  TimelineEntry,
+  TimelineEntry
 } from "./theory";
+

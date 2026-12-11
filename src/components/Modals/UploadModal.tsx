@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 
 import Modal, { ModalInputDropArea, ModalRow, ModalTitlebar } from "./Modal";
 import { ProgressBar } from "Components";
-import { useError } from "Utils";
+import { useError, useIDE } from "Utils";
 
 const UploadModal = ({
   onSubmit,
@@ -12,7 +12,6 @@ const UploadModal = ({
   upload,
   location,
   fetchFiles,
-  currentProject,
 }: {
   onSubmit: () => void;
   isOpen: boolean;
@@ -20,9 +19,9 @@ const UploadModal = ({
   upload: Function;
   fetchFiles: Function;
   location: string;
-  currentProject: string;
 }) => {
   const { error } = useError();
+  const IDE = useIDE()
 
   const [uploadStatus, setUploadStatus] = useState("");
   const [uploadPercentage, setUploadPercentage] = useState(0);
@@ -71,7 +70,7 @@ const UploadModal = ({
       reader.onload = async (e: any) => {
         const base64String = e.target.result.split(",")[1]; // Remove the data URL prefix
         try {
-          await upload(currentProject, location, file.name, base64String);
+          await upload(IDE.id, location, file.name, base64String);
           fetchFiles();
           console.log("Uploading file Completed");
         } catch (e) {

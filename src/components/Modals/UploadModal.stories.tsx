@@ -24,7 +24,6 @@ export const Main: Story = {
         onClose={() => {}}
         upload={() => {}}
         fetchFiles={() => {}}
-        currentProject=""
         location={""}
       />
     </div>
