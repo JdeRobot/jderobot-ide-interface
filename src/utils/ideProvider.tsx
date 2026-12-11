@@ -370,7 +370,7 @@ export const IdeProvider = ({
     const config = await getWorldConfig(id, world);
 
     await manager.launchWorld(config.world);
-    console.log("RB world launched!");
+    console.log("World launched!");
     dispatch({ type: IdeContextActions.CHANGE_DRIVERS, drivers: config.drivers });
     await manager.prepareTools(config.tools, config.tools_config);
     console.log("Tools ready!");
