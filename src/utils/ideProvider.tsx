@@ -555,7 +555,7 @@ export const IdeProvider = ({
   };
 
   const setWorld = (world: string) => {
-    dispatch({ type: IdeContextActions.FILE_CHANGE, world: world });
+    dispatch({ type: IdeContextActions.WORLD_CHANGE, world: world });
   };
 
   const setFile = (file: Entry) => {
