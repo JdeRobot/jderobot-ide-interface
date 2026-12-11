@@ -2,16 +2,17 @@ import styled from "styled-components";
 
 export const StyledCodeContainer = styled.div`
 
-    // height: 100%;
-    // width: 100%;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
 
-    // .cm-theme {
-    //   height: 100%;
-    // }
+    .cm-theme {
+      height: 100%;
+    }
 
-    // .cm-editor {
-    //   height: 100%;
-    // }
+    .cm-editor {
+      height: 100%;
+    }
 
     .cm-panels:has(.cm-search-custom) {
         position: absolute;
