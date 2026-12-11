@@ -189,6 +189,7 @@ export const IdeProvider = ({
 
   const updateState = (e: unknown) => {
     const T = CustomEvent<{ detail: unknown }>;
+    console.warn(e)
     if (e instanceof T && e.detail.state) {
       dispatch({ type: IdeContextActions.STATE_UPDATE, ram_state: e.detail.state});
 
