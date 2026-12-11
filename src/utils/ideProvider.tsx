@@ -32,7 +32,7 @@ interface IdeContextAction {
   drivers?: string[];
   toggleTool?: string;
   user?: string;
-  file?: Entry;
+  openFile?: Entry;
   runningContent?: JSZip;
 }
 
@@ -108,13 +108,13 @@ function reducer(state: IdeFullContextStates, action: IdeContextAction) {
     case IdeContextActions.FILE_CHANGE: {
       return {
         ...state,
-        file: action.file,
+        openFile: action.openFile,
       };
     }
     case IdeContextActions.FILE_EXECUTE: {
       return {
         ...state,
-        runningFile: { file: action.file, content: action.runningContent },
+        runningFile: { file: state.openFile, content: action.runningContent },
       };
     }
   }
@@ -563,7 +563,7 @@ export const IdeProvider = ({
   };
 
   const setFile = (file: Entry) => {
-    dispatch({ type: IdeContextActions.FILE_CHANGE, file: file });
+    dispatch({ type: IdeContextActions.FILE_CHANGE, openFile: file });
   };
 
   const setToggleTool = (toolName: string) => {

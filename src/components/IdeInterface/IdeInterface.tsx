@@ -236,7 +236,6 @@ const ViewersContainer = ({
       <ToggleGroup orientation="vertical" style={{ gridArea: "content" }}>
         {IDE.tools.map((viewer, i) => {
           if (toggleGroup === undefined || !(viewer.group === toggleGroup && viewer.name !== IDE.toggleTools.resource)) {
-            console.log(viewer.component)
             return (
               <>
                 <RoundedPanel id={visibility[i] ? viewer.name : `h-${viewer.name}`}>{viewer.component}</RoundedPanel>
