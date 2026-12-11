@@ -1,9 +1,34 @@
 import React from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyledDropdown } from "./Dropdown.styles";
 import { contrastSelector, useTheme } from "Utils";
 import { MenuButton } from "Components";
 import { StyledStatusBarEntry } from "../StatusBar/StatusBar.style";
+
+function useDropdownOutsideClick(
+  open: boolean,
+  setOpen: (open: boolean) => void,
+) {
+  const dropdown = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (
+        dropdown.current &&
+        !dropdown.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [open, setOpen]);
+
+  return dropdown;
+}
 
 export const DropdownStatusBar = ({
   id,
@@ -29,7 +54,7 @@ export const DropdownStatusBar = ({
   const theme = useTheme();
   const [open, setOpen] = useState<boolean>(false);
   const [right, setRight] = useState<any>(width / 2 + 13);
-  const dropdown = useRef<HTMLDivElement>(null);
+  const dropdown = useDropdownOutsideClick(open, setOpen);
 
   const text = contrastSelector(
     theme.palette.text,
@@ -41,12 +66,6 @@ export const DropdownStatusBar = ({
     e.preventDefault();
     setter(value);
     setOpen(false);
-  };
-
-  const closeOpenMenus = (e: any) => {
-    if (open && !dropdown.current?.contains(e.target)) {
-      setOpen(false);
-    }
   };
 
   const checkPosition = (x: number) => {
@@ -61,8 +80,6 @@ export const DropdownStatusBar = ({
       setRight(x - width / 2 + 13);
     }
   };
-
-  document.addEventListener("mousedown", closeOpenMenus);
 
   return (
     <div ref={dropdown}>
@@ -123,18 +140,12 @@ export const DropdownIcon = ({
   const theme = useTheme();
   const [open, setOpen] = useState<boolean>(false);
   const [right, setRight] = useState<any>(width / 2 + 13);
-  const dropdown = useRef<HTMLDivElement>(null);
+  const dropdown = useDropdownOutsideClick(open, setOpen);
 
   const changeValue = (e: any, value: any) => {
     e.preventDefault();
     setter(value);
     setOpen(false);
-  };
-
-  const closeOpenMenus = (e: any) => {
-    if (open && !dropdown.current?.contains(e.target)) {
-      setOpen(false);
-    }
   };
 
   const checkPosition = (x: number) => {
@@ -149,8 +160,6 @@ export const DropdownIcon = ({
       setRight(x - width / 2 + 13);
     }
   };
-
-  document.addEventListener("mousedown", closeOpenMenus);
 
   return (
     <div ref={dropdown}>
