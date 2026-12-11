@@ -522,8 +522,12 @@ export const IdeProvider = ({
       } else if (state === states.TOOLS_READY) {
         await manager.terminateTools();
         await manager.terminateWorld();
+        dispatch({ type: IdeContextActions.WORLD_CHANGE });
+        dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
       } else {
         await manager.terminateWorld();
+        dispatch({ type: IdeContextActions.WORLD_CHANGE });
+        dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
       }
     } catch {
       error("Failed to kill the world.")
