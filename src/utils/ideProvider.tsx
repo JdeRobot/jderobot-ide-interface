@@ -104,8 +104,9 @@ export const IdeProvider = ({
         }
 
         // Get old group visibility
-        let oldVis = false;
+        let oldVis = true;
         for (const driver of state.drivers) {
+          //TODO: review if this works
           if (driver.name === state.toggleTool) {
             oldVis = driver.active
           }

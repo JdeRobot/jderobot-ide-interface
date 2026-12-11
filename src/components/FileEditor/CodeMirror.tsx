@@ -89,9 +89,12 @@ const FileEditor = ({
         break;
     }
 
-    if (!(!load || clientRef === null)) {
-        extensions.push(clientRef.current.plugin("file:///some/file.ts", lang));
-    }
+    
+    useEffect(() => {
+      if (!(!load || clientRef === null)) {
+          extensions.push(clientRef.current.plugin(`file://${IDE.file}`, lang));
+      }
+    }, [IDE.file, load]);
 
     return (
         <StyledCodeContainer
