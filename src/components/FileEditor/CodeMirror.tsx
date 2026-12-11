@@ -1,11 +1,12 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { python } from "@codemirror/lang-python";
+import { cpp } from "@codemirror/lang-cpp";
 import { languageServerExtensions, LSPClient, Transport } from "@codemirror/lsp-client";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import { customSearchKeymap } from "@rigstech/codemirror-vscodesearch";
 import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
-import CodeMirror, { keymap } from "@uiw/react-codemirror";
+import CodeMirror, { EditorView, keymap } from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef, useState } from "react";
 import { useIDE, useTheme } from "Utils";
@@ -52,20 +53,23 @@ const FileEditor = ({
 
     const [load, setA] = useState(false);
     const clientRef = useRef(null);
-    const language = new Compartment(),
-        tabSize = new Compartment();
+    const language = new Compartment();
+    const tabSize = new Compartment();
+    const fontSize = new Compartment();
 
     useEffect(() => {
-        simpleWebSocketTransport("ws://localhost:7163/lsp/python").then(transport => {
-            clientRef.current = new LSPClient({ extensions: languageServerExtensions() }).connect(transport);
-            setA(true);
-        });
+        if (lang === "python" || lang === "cpp") {
+          simpleWebSocketTransport(`ws://localhost:7163/lsp/${lang}`).then(transport => {
+              clientRef.current = new LSPClient({ extensions: languageServerExtensions() }).connect(transport);
+              setA(true);
+          });
+        }
     }, [lang]);
 
     const extensions = [
         basicSetup,
-        language.of(python()),
         tabSize.of(EditorState.tabSize.of(8)),
+        fontSize.of(EditorView.theme({ "&": { fontSize: `${Math.max(10, 14 + zoomLevel * 2)}px` } })),
         search({ createPanel: view => new SearchPanel(view) }),
         keymap.of([
             searchKeymap as any,
@@ -74,8 +78,19 @@ const FileEditor = ({
         ]),
     ];
 
+    switch (lang) {
+      case "python":
+        extensions.push(language.of(python()));
+        break;
+      case "cpp":
+        extensions.push(language.of(cpp()));
+        break;
+      default:
+        break;
+    }
+
     if (!(!load || clientRef === null)) {
-        extensions.push(clientRef.current.plugin("file:///some/file.ts", "python"));
+        extensions.push(clientRef.current.plugin("file:///some/file.ts", lang));
     }
 
     return (
