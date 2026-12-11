@@ -348,9 +348,14 @@ const FileEditor = ({
             keybind: ["Ctrl", "Shift", "I"],
           },
           {
-            id: "lint-code",
-            description: "Lint Code",
-            keybind: ["Ctrl", "Shift", "L"],
+            id: "search-code",
+            description: "Search Code",
+            keybind: ["Ctrl", "F"],
+          },
+          {
+            id: "save-code",
+            description: "Save Code",
+            keybind: ["Ctrl", "S"],
           },
         ]}
       />

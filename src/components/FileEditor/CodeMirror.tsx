@@ -1,10 +1,9 @@
 /* eslint-disable react/react-in-jsx-scope */
-import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
+import { python } from "@codemirror/lang-python";
 import { languageServerExtensions, LSPClient, Transport } from "@codemirror/lsp-client";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
-import { customSearchKeymap } from "@rigstech/codemirror-vscodesearch";
 import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
 import CodeMirror, { EditorView, keymap } from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
@@ -72,10 +71,10 @@ const FileEditor = ({
         fontSize.of(EditorView.theme({ "&": { fontSize: `${Math.max(10, 14 + zoomLevel * 2)}px` } })),
         search({ createPanel: view => new SearchPanel(view) }),
         keymap.of([
-            searchKeymap as any,
-            // Your other keymaps...
-            ...customSearchKeymap,
+            ...searchKeymap,
+            {key: "Shift-Ctrl-l", run: () => {console.log("Lint"); return true}}
         ]),
+        keymap.of(searchKeymap),
     ];
 
     switch (lang) {
