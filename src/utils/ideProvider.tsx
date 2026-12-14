@@ -11,7 +11,6 @@ enum IdeContextActions {
   USER_CHANGE = "changed_user",
   WORLD_CHANGE = "changed_world",
   WORLD_LIST_CHANGE = "changed_world_list",
-  WORLD_LIST_RESET = "reset_world_list",
   MANAGER_UPDATE = "update_manager",
   STATE_UPDATE = "update_state",
   DO_ACTION = "start_loading",
@@ -183,12 +182,6 @@ export const IdeProvider = ({
           availableWorlds: action.availableWorlds ?? [],
         };
       }
-      case IdeContextActions.WORLD_LIST_RESET: {
-        return {
-          ...state,
-          availableWorlds: [],
-        };
-      }
       case IdeContextActions.MANAGER_UPDATE: {
         return {
           ...state,
@@ -320,6 +313,8 @@ export const IdeProvider = ({
     hasTriedToConnect.current = false;
     CommsManager.deleteInstance();
     dispatch({ type: IdeContextActions.MANAGER_UPDATE });
+    dispatch({ type: IdeContextActions.WORLD_CHANGE });
+    dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
     dispatch({ type: IdeContextActions.STATE_UPDATE});
     dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE});
   }
