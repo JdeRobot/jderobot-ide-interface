@@ -31,7 +31,6 @@ const Console = ({ ip }: { ip?: string }) => {
         if (instance === null) return;
         if (ref.current === null) return;
 
-        console.warn(instance, ref.current);
         const cols = instance.cols;
         const rows = instance.rows;
 

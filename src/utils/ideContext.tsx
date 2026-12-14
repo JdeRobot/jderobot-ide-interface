@@ -32,6 +32,7 @@ const defaultContext: IdeContext = {
   },
   file: {
     set: () => {},
+    resource: undefined,
   },
   connect: () => {},
   availableWorlds: [],

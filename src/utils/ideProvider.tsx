@@ -299,7 +299,7 @@ export const IdeProvider = ({
   const connectWithRetry = async (desiredState?: string, callback?: () => void) => {
     try {
       connectExtra();
-      const currManager = CommsManager.getInstance(managerAddress);
+      const currManager = CommsManager.getInstance(managerAddress, onManagerClose);
       hasTriedToConnect.current = true;
       await currManager.connect();
       await getWorldList(id);
@@ -314,6 +314,15 @@ export const IdeProvider = ({
       timeoutRef.current = window.setTimeout(connectWithRetry, 2000, desiredState, callback);
     }
   };
+
+  const onManagerClose = () => {
+    clearTimeouts([timeoutRef, connectTimeoutRef]);
+    hasTriedToConnect.current = false;
+    CommsManager.deleteInstance();
+    dispatch({ type: IdeContextActions.MANAGER_UPDATE });
+    dispatch({ type: IdeContextActions.STATE_UPDATE});
+    dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE});
+  }
 
   const waitManagerState = async (state: string, callback: () => void) => {
     const currManager = CommsManager.getInstance(managerAddress);
@@ -654,7 +663,7 @@ export const IdeProvider = ({
           set: setToolState,
           get: getToolState,
         },
-        file: { set: setFile },
+        file: { set: setFile, resource: ideState.openFile },
         world: { set: setWorld, resource: ideState.world },
         layout: { set: setLayout, resource: ideState.layout },
         user: { set: setUser, resource: ideState.user },

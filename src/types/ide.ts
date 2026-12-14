@@ -19,15 +19,13 @@ export type IdeContext = {
   layout: Resource<Layout>;
   user: Resource<string | undefined>;
   world: Resource<string | undefined>;
+  file: Resource<Entry | undefined>;
   tools: ViewersEntry[];
   toggleTools: ArrayResource<string>;
   toolState: {
     set: (id:string) => void;
     get: (id:string) => boolean;
   },
-  file: {
-    set: (file: Entry) => void;
-  }
   connect: (state?: string, callback?: () => void) => void;
   execution: {
     execute: () => Promise<void>;

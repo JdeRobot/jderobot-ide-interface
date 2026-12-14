@@ -6635,10 +6635,10 @@ its-fine@^2.1.1:
   dependencies:
     "@types/react-reconciler" "^0.28.9"
 
-jderobot-commsmanager@1.1.2:
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/jderobot-commsmanager/-/jderobot-commsmanager-1.1.2.tgz#19161e228d55830627f4f10657756bb237b75000"
-  integrity sha512-7ejoi/cIaNchUrlD9cP0YMeZHvJnK6TOKlh0txnqxmkTl0FfuWMNbo0VrKG9UA8e0PS3kQMTSUosxHVyMzyMCA==
+jderobot-commsmanager@1.1.3:
+  version "1.1.3"
+  resolved "https://registry.yarnpkg.com/jderobot-commsmanager/-/jderobot-commsmanager-1.1.3.tgz#5c09dbc070c7846d4ca6aee4eabae8be023e6cf9"
+  integrity sha512-/ZRMmiHNI6FmkBFaGH/64ev/aHeu4AtF+s68s4CVnP0QXiOE3agPPVnZbIevmRO6bCzVE3B10tHsoXa1Sx9G9g==
   dependencies:
     uuid "^14.0.1"
     websocket-ts "^2.3.0"
