@@ -312,6 +312,7 @@ export const IdeProvider = ({
     clearTimeouts([timeoutRef, connectTimeoutRef]);
     hasTriedToConnect.current = false;
     CommsManager.deleteInstance();
+    stopLoading();
     dispatch({ type: IdeContextActions.MANAGER_UPDATE });
     dispatch({ type: IdeContextActions.WORLD_CHANGE });
     dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
