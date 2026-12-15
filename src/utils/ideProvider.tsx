@@ -433,7 +433,7 @@ export const IdeProvider = ({
     const manager = ideState.manager;
 
     // Down the RB ladder
-    await manager.terminateApplication();
+    await manager.terminateApplication(false);
     await manager.terminateTools();
     await manager.terminateWorld();
     dispatch({ type: IdeContextActions.WORLD_CHANGE });
@@ -576,6 +576,7 @@ export const IdeProvider = ({
 
     startLoading();
     try {
+      console.log(state, ideState.ram_state)
       if (state === states.RUNNING || state === states.PAUSED) {
         await killWorld();
       } else if (state === states.TOOLS_READY) {

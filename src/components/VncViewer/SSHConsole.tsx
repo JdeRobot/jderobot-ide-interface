@@ -31,10 +31,14 @@ const Console = ({ ip }: { ip?: string }) => {
         if (instance === null) return;
         if (ref.current === null) return;
 
+        const fitAddon = new FitAddon();
+        instance?.loadAddon(fitAddon);
+        fitAddon.fit();
+
         const cols = instance.cols;
         const rows = instance.rows;
 
-        const ws = new WebSocket(`ws://${ip ? ip : "127.0.0.1"}:7163/console`);
+        const ws = new WebSocket(`ws://${ip ? ip : "127.0.0.1"}:7163/console?cols=${cols??80}&rows=${rows??10}`);
         ws.binaryType = "arraybuffer";
         ws.onopen = () => {
             instance.focus();
@@ -42,7 +46,6 @@ const Console = ({ ip }: { ip?: string }) => {
 
         // Load the addons
         const attachAddon = new AttachAddon(ws);
-        const fitAddon = new FitAddon();
         const webglAddon = new WebglAddon();
         const clipboardAddon = new ClipboardAddon();
         const searchAddon = new SearchAddon();
@@ -51,13 +54,11 @@ const Console = ({ ip }: { ip?: string }) => {
             webglAddon.dispose();
         });
 
-        instance?.loadAddon(fitAddon);
         instance?.loadAddon(attachAddon);
         // instance?.loadAddon(webglAddon); // This breaks the style
         instance?.loadAddon(clipboardAddon);
         instance?.loadAddon(searchAddon);
         instance?.loadAddon(webLinksAddon);
-        fitAddon.fit();
 
         const handleResize = () => fitAddon.fit();
 
