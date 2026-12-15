@@ -114,11 +114,14 @@ const FileEditor = ({
   };
 
   const _autoSave = async () => {
-    if (autosave) {
-      await autoSave();
+    try {
+      if (autosave) {
+        await autoSave();
+      }
+    } finally {
       publish("autoSaveCompleted");
     }
-  }
+  };
 
   const _uploadOnlyCode = (e: any) => {
     setFileContent(e.detail.code);

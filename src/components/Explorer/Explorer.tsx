@@ -406,17 +406,17 @@ const Explorer = ({
           await zipFile(zip, file.path, file.name);
         }
 
-        zip.generateAsync({ type: "blob" }).then(function (content) {
-          // Create a download link and trigger download
-          const url = window.URL.createObjectURL(content);
-          const a = document.createElement("a");
-          a.style.display = "none";
-          a.href = url;
-          a.download = `${file.name.split(".")[0]}.zip`; // Set the downloaded file's name
-          document.body.appendChild(a);
-          a.click();
-          window.URL.revokeObjectURL(url); // Clean up after the download
-        });
+        const content = await zip.generateAsync({ type: "blob" });
+        // Create a download link and trigger download
+        const url = window.URL.createObjectURL(content);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = `${file.name.split(".")[0]}.zip`; // Set the downloaded file's name
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url); // Clean up after the download
       } catch (e) {
         if (e instanceof Error) {
           console.error("Error downloading file: " + e);
