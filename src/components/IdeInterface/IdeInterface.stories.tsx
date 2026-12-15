@@ -1,34 +1,11 @@
-import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-webpack5";
+import { Entry, ExplorerEntry, ExtraApi } from "Types";
 import IdeInterface from "./IdeInterface";
-import { VncViewer } from "Components";
-import { SaveIcon } from "Assets";
-import { ExtraApi, Entry, ExplorerEntry } from "Types";
 
 type Story = StoryObj<typeof IdeInterface>;
 
 const meta: Meta<typeof IdeInterface> = {
   component: IdeInterface,
-  argTypes: {
-    layout: {
-      options: ["only-editor", "only-viewers", "both"],
-      control: { type: "select" },
-      defaultValue: false,
-      description: "Layout type",
-      table: {
-        type: { summary: "only-editor | only-viewers | both" },
-        defaultValue: { summary: "both" },
-      },
-    },
-    commsManager: {
-      defaultValue: null,
-      description: "CommsManager",
-      table: {
-        type: { summary: "CommsManager | null" },
-        defaultValue: { summary: "null" },
-      },
-    },
-  },
 };
 
 export default meta;
@@ -44,7 +21,7 @@ export const fileExplorer: ExplorerEntry = {
   },
   file: {
     create: (project: string, location: string, name: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     get: (project: string, path: string) => {
       return new Promise(() => {
@@ -52,24 +29,24 @@ export const fileExplorer: ExplorerEntry = {
       });
     },
     rename: (project: string, oldPath: string, newPath: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     delete: (project: string, path: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     upload: (project: string, path: string, name: string, content: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
   },
   folder: {
     create: (project: string, location: string, name: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     rename: (project: string, oldPath: string, newPath: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     delete: (project: string, path: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
   },
 };
@@ -77,90 +54,33 @@ export const fileExplorer: ExplorerEntry = {
 const api: ExtraApi = {
   file: {
     save: (project: string, file: Entry, content: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     get: (project: string, file: Entry) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
   },
   worlds: {
     list: (project: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
     get_config: (world: string) => {
-      return new Promise(() => {});
+      return new Promise(() => { });
     },
   },
 };
 
-const gazeboViewer = {
-  component: <VncViewer commsManager={null} port={6080} />,
-  icon: <SaveIcon />,
-  name: "Gazebo",
-  active: true,
-  activate: () => {},
-};
-
-const terminalViewer = {
-  component: (
-    <VncViewer
-      commsManager={null}
-      port={1108}
-      message={"Click Play to connect "}
-    />
-  ),
-  icon: <SaveIcon />,
-  name: "Terminal",
-  group: "a",
-  active: true,
-  activate: () => {},
-};
-
-const terminalViewer2 = {
-  component: (
-    <VncViewer
-      commsManager={null}
-      port={1108}
-      message={"Click Play to connect to the Robotics Backend"}
-    />
-  ),
-  icon: <SaveIcon />,
-  name: "Terminal 2",
-  active: true,
-  group: "b",
-  activate: () => {},
-};
-
-const terminalViewer3 = {
-  component: <VncViewer commsManager={null} port={1108} message={"3"} />,
-  icon: <SaveIcon />,
-  name: "Terminal 3",
-  active: true,
-  group: "b",
-  activate: () => {},
-};
 
 export const Main: Story = {
   render: (args) => (
     <div style={{ width: "100vw", height: "100vh" }}>
       <IdeInterface
         {...args}
-        commsManager={null}
-        project={"currentProjectname"}
         explorers={[fileExplorer, fileExplorer]}
         api={api}
         extraEditors={[]}
-        viewers={[
-          gazeboViewer,
-          terminalViewer,
-          terminalViewer2,
-          terminalViewer3,
-        ]}
         statusBarComponents={{ extras: [] }}
       />
     </div>
   ),
-  args: {
-    layout: "both",
-  },
 };

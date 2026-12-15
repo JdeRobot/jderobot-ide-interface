@@ -1,4 +1,4 @@
-import { JSX } from "react";
+import React, { type ReactNode } from "react";
 
 export interface ExplorerEntry {
     name: string;
@@ -35,12 +35,13 @@ export interface ExtraApi {
 }
 
 export interface ViewersEntry {
-    component: JSX.Element;
-    icon: JSX.Element;
+    component: ReactNode;
+    icon: ReactNode;
+    id: string;
     name: string;
     active: boolean;
+    order: number;
     group?: string;
-    activate: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface Entry {
@@ -78,5 +79,5 @@ export type Layout = "only-editor" | "only-viewers" | "both";
 
 export interface StatusBarComponents {
     worldSelector?: any;
-    extras: JSX.Element[];
+    extras: ReactNode[];
 }

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-webpack5";
-import SSHConsole from "./SSHConsole";
+import SSHConsole from './../src/components/VncViewer/SSHConsole.tsx';
 
 type Story = StoryObj<typeof SSHConsole>;
 
@@ -11,8 +11,8 @@ export default meta;
 
 export const Main: Story = {
   render: () => (
-    <div style={{ width: "100%", height: "50vh" }}>
-      <SSHConsole visible />
+    <div style={{ width: "100vw", height: "50vh" }}>
+      <SSHConsole />
     </div>
   ),
 };

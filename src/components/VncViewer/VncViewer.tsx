@@ -1,7 +1,8 @@
-import { CommsManager } from "jderobot-commsmanager";
-import { useEffect, useReducer, useState } from "react";
+/* eslint-disable react/react-in-jsx-scope */
+import { states } from "jderobot-commsmanager";
+import { useReducer, useState } from "react";
 import BounceLoader from "react-spinners/BounceLoader";
-import { subscribe, unsubscribe, useTheme } from "Utils";
+import { useIDE, useTheme } from "Utils";
 import {
   StyledVNCMsg,
   StyledVNCScreen,
@@ -22,37 +23,22 @@ const enabled = (state?: string): boolean => {
 };
 
 const VncViewer = ({
-  commsManager,
   isHttps,
   ip,
-  port,
+  route,
   message,
 }: {
-  commsManager: CommsManager | null;
   isHttps?: boolean;
   ip?: string;
-  port: number;
+  route: string;
   message?: string;
 }) => {
   const theme = useTheme();
-  const [state, setState] = useState<string | undefined>(
-    commsManager?.getState(),
-  );
+  const IDE = useIDE();
+  
   const [localError, setLocalError] = useState<boolean>(false);
   const [remoteError, setRemoteError] = useState<boolean>(false);
   const [, forceUpdate] = useReducer((x) => x + 1, 0);
-
-  const updateState = (e: any) => {
-    setState(e.detail.state);
-  };
-
-  useEffect(() => {
-    subscribe("CommsManagerStateChange", updateState);
-
-    return () => {
-      unsubscribe("CommsManagerStateChange", () => { });
-    };
-  }, []);
 
   const handleError = () => {
     forceUpdate();
@@ -122,16 +108,16 @@ const VncViewer = ({
 
   return (
     <StyledVNCViewer bgColor={theme.palette.bg}>
-      {enabled(state) ? (
+      {enabled(IDE.ram_state) ? (
         <StyledVNCScreen
           title="VNC viewer"
           id={"vnc-viewer"}
           onError={handleError}
-          src={`http${isHttps ? "s" : ""}://${ip ? ip : "127.0.0.1"}:${port}/vnc.html?resize=remote&autoconnect=true&reconnect=true`}
+          src={`http${isHttps ? "s" : ""}://${ip ? ip : "127.0.0.1"}:7163/${route}/vnc.html?resize=remote&autoconnect=true&reconnect=true`}
         />
       ) : (
         <StyledVNCViewerLoader>
-          {state === "idle" ? (
+          {IDE.ram_state === states.IDLE ? (
             <StyledVNCMsg color={theme.palette.error}>{message}</StyledVNCMsg>
           ) : (
             <BounceLoader

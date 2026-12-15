@@ -1,7 +1,22 @@
-import React, { JSX } from "react";
-import { useEffect, useRef, useState } from "react";
+/* eslint-disable react/react-in-jsx-scope */
+import { JSX, useEffect, useRef, useState } from "react";
 
-import { SaveIcon, ZoomOutIcon, PlusIcon, KeyboardIcon } from "Assets";
+import { KeyboardIcon, PlusIcon, SaveIcon, ZoomOutIcon } from "Assets";
+import {
+  EditorKeybindModal,
+  MenuButton,
+  MenuButtonStroke,
+  StyledButtonsContainer,
+  StyledSeparatedButtonsContainer,
+} from "Components";
+import {
+  EditorsEntry,
+  Entry,
+  ExtraApi,
+  ExtraSnippets,
+  Layout,
+  Options,
+} from "Types";
 import {
   contrastSelector,
   publish,
@@ -10,23 +25,7 @@ import {
   useError,
   useTheme,
 } from "Utils";
-import { CommsManager } from "jderobot-commsmanager";
-import {
-  Entry,
-  EditorsEntry,
-  Options,
-  ExtraSnippets,
-  ExtraApi,
-  Layout,
-} from "Types";
-import TextEditor from "./TextEditor";
-import {
-  EditorKeybindModal,
-  MenuButton,
-  MenuButtonStroke,
-  StyledButtonsContainer,
-  StyledSeparatedButtonsContainer,
-} from "Components";
+import TextEditor from "./CodeMirror";
 import {
   StyledChangeIndicator,
   StyledEditorMenu,
@@ -55,7 +54,6 @@ const FileEditor = ({
   changeCurrentFile,
   currentProjectname,
   autosave,
-  manager,
   api,
   extraEditors,
   splashIcon,
@@ -68,7 +66,6 @@ const FileEditor = ({
   changeCurrentFile: Function;
   currentProjectname: string;
   autosave: boolean;
-  manager: CommsManager | null;
   api: ExtraApi;
   splashIcon: JSX.Element;
   extraEditors: EditorsEntry[];
@@ -116,27 +113,31 @@ const FileEditor = ({
     _setLanguage(language);
   };
 
+  const _autoSave = async () => {
+    if (autosave) {
+      await autoSave();
+      publish("autoSaveCompleted");
+    }
+  }
+
+  const _uploadOnlyCode = (e: any) => {
+    setFileContent(e.detail.code);
+  }
+
   useEffect(() => {
-    subscribe("autoSave", async () => {
-      if (autosave) {
-        await autoSave();
-        publish("autoSaveCompleted");
-      }
-    });
+    subscribe("autoSave", _autoSave);
 
     if (options?.editor?.onlyOneFile) {
-      subscribe("uploadOnlyCode", (e: any) => {
-        setFileContent(e.detail.code);
-      });
+      subscribe("uploadOnlyCode", _uploadOnlyCode);
     }
 
     subscribe("resetFileContents", resetFileContents);
 
     return () => {
-      unsubscribe("autoSave", () => {});
-      unsubscribe("resetFileContents", () => {});
+      unsubscribe("autoSave", _autoSave);
+      unsubscribe("resetFileContents", resetFileContents);
       if (options?.editor?.onlyOneFile) {
-        unsubscribe("uploadOnlyCode", () => {});
+        unsubscribe("uploadOnlyCode", _uploadOnlyCode);
       }
       if (autosave) {
         autoSave();
@@ -347,9 +348,14 @@ const FileEditor = ({
             keybind: ["Ctrl", "Shift", "I"],
           },
           {
-            id: "lint-code",
-            description: "Lint Code",
-            keybind: ["Ctrl", "Shift", "L"],
+            id: "search-code",
+            description: "Search Code",
+            keybind: ["Ctrl", "F"],
+          },
+          {
+            id: "save-code",
+            description: "Save Code",
+            keybind: ["Ctrl", "S"],
           },
         ]}
       />
@@ -428,7 +434,6 @@ const FileEditor = ({
                 if (editor.language === language) {
                   return (
                     <editor.component
-                      commsManager={manager}
                       project={currentProjectname}
                       file={currentFile}
                       changeFile={changeCurrentFile}
@@ -444,14 +449,11 @@ const FileEditor = ({
               }
               return (
                 <TextEditor
-                  commsManager={manager}
                   fileContent={fileContent}
                   setFileContent={setFileContent}
                   saveFile={autoSave}
-                  language={fileLanguageRef.current}
+                  lang={fileLanguageRef.current}
                   zoomLevel={zoomLevel}
-                  extraSnippets={extraSnippets}
-                  onCodeChange={onCodeChange}
                 />
               );
             })()}

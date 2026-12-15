@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
-import TreeNode from "./TreeNode";
-import MoreActionsMenu, { ContextMenuProps } from "./MoreActionsMenu";
 import { Entry } from "Types";
-import { StyledSidebarEntryContainer } from "./FileExplorer.styles";
 import { useTheme } from "Utils";
+import { StyledSidebarEntryContainer } from "./FileExplorer.styles";
+import MoreActionsMenu, { ContextMenuProps } from "./MoreActionsMenu";
+import TreeNode from "./TreeNode";
 
 const FileExplorer = ({
   setCurrentFile,
   currentFile,
-  currentProjectname,
   setSelectedEntry,
   fileList,
   fetchFileList,
@@ -21,7 +20,6 @@ const FileExplorer = ({
 }: {
   setCurrentFile: Function;
   currentFile?: Entry;
-  currentProjectname: string;
   setSelectedEntry: Function;
   fileList: Entry[];
   fetchFileList: Function;
@@ -53,7 +51,7 @@ const FileExplorer = ({
     if (Array.isArray(fileList)) {
       console.log("Yes it is an array");
     }
-  }, [currentProjectname]);
+  }, []);
 
   const handleFileClick = (file: Entry) => {
     if (file.path !== currentFile?.path) {
