@@ -43,7 +43,7 @@ const initialState: IdeFullContextStates = {
   layout: "both",
   manager: null,
   ram_state: states.IDLE,
-  drivers: []
+  drivers: [],
 };
 
 interface IdeProviderProps {
@@ -52,14 +52,18 @@ interface IdeProviderProps {
   managerAddress: string;
   supportedLangEntrypoints: string[];
   extraEntrypoints: string[];
-  supportedTools:ViewersEntry[];
+  supportedTools: ViewersEntry[];
   analytics?: {
     execution?: (id: string, event: string) => void;
   };
   listWorlds: (project: string) => Promise<string[]>;
-  connectExtra: () => void;
+  connectExtra: () => Promise<void>;
   getUserZip: (id: string, entrypoint: Entry, user?: string) => Promise<JSZip>;
-  getExtraZip: (id: string, entrypoint: Entry, language?: string) => Promise<JSZip>;
+  getExtraZip: (
+    id: string,
+    entrypoint: Entry,
+    language?: string,
+  ) => Promise<JSZip>;
   getWorldConfig: (id: string, world: string) => Promise<any>;
   children?: React.ReactNode;
 }
@@ -81,7 +85,7 @@ export const IdeProvider = ({
 }: IdeProviderProps) => {
   const { warning, error } = useError();
   const [ideState, dispatch] = useReducer(reducer, initialState);
-  const toggleTools = getToolsUtils(ideState.drivers)
+  const toggleTools = getToolsUtils(ideState.drivers);
 
   const isCodeUpdatedRef = useRef<boolean>(false);
   const hasTriedToConnect = useRef(false);
@@ -99,7 +103,7 @@ export const IdeProvider = ({
       }
       case IdeContextActions.TOGGLE_TOOL: {
         if (action.toggleTool === undefined) {
-          return state
+          return state;
         }
 
         // Get old group visibility
@@ -107,11 +111,11 @@ export const IdeProvider = ({
         for (const driver of state.drivers) {
           //TODO: review if this works
           if (driver.name === state.toggleTool) {
-            oldVis = driver.active
+            oldVis = driver.active;
           }
         }
 
-        const nextDrivers = state.drivers.map(driver => {
+        const nextDrivers = state.drivers.map((driver) => {
           if (driver.name === action.toggleTool) {
             return {
               ...driver,
@@ -130,9 +134,9 @@ export const IdeProvider = ({
       }
       case IdeContextActions.TOOL_VISIBILITY: {
         if (action.toolId === undefined) {
-          return state
+          return state;
         }
-        const nextDrivers = state.drivers.map(driver => {
+        const nextDrivers = state.drivers.map((driver) => {
           if (driver.id === action.toolId) {
             return {
               ...driver,
@@ -149,12 +153,12 @@ export const IdeProvider = ({
         };
       }
       case IdeContextActions.CHANGE_DRIVERS: {
-        const drivers = action.drivers ?? []
-        const tools = []
+        const drivers = action.drivers ?? [];
+        const tools = [];
         for (const driver of drivers) {
           for (const supportedTool of supportedTools) {
             if (supportedTool.id === driver) {
-              tools.push(supportedTool)
+              tools.push(supportedTool);
             }
           }
         }
@@ -232,23 +236,31 @@ export const IdeProvider = ({
 
   const getWorldList = async (project: string) => {
     const list = await listWorlds(project);
-    dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE, availableWorlds: list });
+    dispatch({
+      type: IdeContextActions.WORLD_LIST_CHANGE,
+      availableWorlds: list,
+    });
   };
 
   const updateState = (e: unknown) => {
     const T = CustomEvent<{ detail: unknown }>;
     if (e instanceof T && e.detail.state) {
-      dispatch({ type: IdeContextActions.STATE_UPDATE, ram_state: e.detail.state});
+      dispatch({
+        type: IdeContextActions.STATE_UPDATE,
+        ram_state: e.detail.state,
+      });
 
       // Reset world list
       if (e.detail.state == states.IDLE) {
-        console.log("Reset world list")
+        console.log("Reset world list");
         dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE });
       }
     }
   };
 
-  const onAutoSaveCompleted = () => { isCodeUpdatedRef.current = true };
+  const onAutoSaveCompleted = () => {
+    isCodeUpdatedRef.current = true;
+  };
 
   useEffect(() => {
     subscribe("CommsManagerStateChange", updateState);
@@ -273,38 +285,52 @@ export const IdeProvider = ({
 
   useEffect(() => {
     if (ideState.manager && ideState.world) {
-      startWorld(ideState.world)
+      startWorld(ideState.world);
     }
   }, [ideState.manager, ideState.world]);
 
   useEffect(() => {
     if (ideState.manager && ideState.availableWorlds.length > 0) {
       const world = ideState.availableWorlds[0];
-      setWorld(world)
+      setWorld(world);
     }
   }, [ideState.manager, ideState.availableWorlds]);
 
   const connect = (desiredState?: string, callback?: () => void) => {
     startLoading();
-    connectWithRetry(desiredState, callback)
-  }
+    connectWithRetry(desiredState, callback);
+  };
 
-  const connectWithRetry = async (desiredState?: string, callback?: () => void) => {
+  const connectWithRetry = async (
+    desiredState?: string,
+    callback?: () => void,
+  ) => {
     try {
-      connectExtra();
-      const currManager = CommsManager.getInstance(managerAddress, onManagerClose);
+      await connectExtra();
+      const currManager = CommsManager.getInstance(
+        managerAddress,
+        onManagerClose,
+      );
       hasTriedToConnect.current = true;
       await currManager.connect();
       await getWorldList(id);
       console.log("Connected!", currManager.getState());
-      dispatch({ type: IdeContextActions.MANAGER_UPDATE, manager: currManager });
+      dispatch({
+        type: IdeContextActions.MANAGER_UPDATE,
+        manager: currManager,
+      });
       stopLoading();
       if (callback) {
         waitManagerState(desiredState ? desiredState : "connected", callback);
       }
     } catch {
       console.log("Connection failed, trying again!");
-      timeoutRef.current = window.setTimeout(connectWithRetry, 2000, desiredState, callback);
+      timeoutRef.current = window.setTimeout(
+        connectWithRetry,
+        2000,
+        desiredState,
+        callback,
+      );
     }
   };
 
@@ -315,17 +341,22 @@ export const IdeProvider = ({
     stopLoading();
     dispatch({ type: IdeContextActions.MANAGER_UPDATE });
     dispatch({ type: IdeContextActions.WORLD_CHANGE });
-    dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
-    dispatch({ type: IdeContextActions.STATE_UPDATE});
-    dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE});
-  }
+    dispatch({ type: IdeContextActions.CHANGE_DRIVERS });
+    dispatch({ type: IdeContextActions.STATE_UPDATE });
+    dispatch({ type: IdeContextActions.WORLD_LIST_CHANGE });
+  };
 
   const waitManagerState = async (state: string, callback: () => void) => {
     const currManager = CommsManager.getInstance(managerAddress);
     if (currManager?.getState() === state) {
       callback();
     } else {
-      connectTimeoutRef.current = window.setTimeout(waitManagerState, 100, state, callback);
+      connectTimeoutRef.current = window.setTimeout(
+        waitManagerState,
+        100,
+        state,
+        callback,
+      );
     }
   };
 
@@ -333,30 +364,27 @@ export const IdeProvider = ({
     if (analytics?.execution !== undefined) {
       analytics.execution(id, event);
     }
-  }
+  };
 
   const pause = async () => {
     const manager = ideState.manager;
 
-    startLoading()
-    executionAnalytics("stop_execution")
+    startLoading();
+    executionAnalytics("stop_execution");
     try {
       await manager.pause();
       console.log("App paused correctly!");
-
     } catch (e: unknown) {
       console.error("Error pausing app: " + (e as Error).message);
-      error(
-        "Failed to stop the application. See the traces in the terminal.",
-      );
+      error("Failed to stop the application. See the traces in the terminal.");
     }
     stopLoading();
-  }
+  };
 
   const resume = async () => {
     const manager = ideState.manager;
 
-    executionAnalytics("resume_execution")
+    executionAnalytics("resume_execution");
     try {
       await manager.resume();
       console.log("App resumed correctly!");
@@ -366,7 +394,7 @@ export const IdeProvider = ({
         "Failed to resume the application. See the traces in the terminal.",
       );
     }
-  }
+  };
 
   const play = async (zip: JSZip) => {
     const manager = ideState.manager;
@@ -378,9 +406,7 @@ export const IdeProvider = ({
       const base64data = reader.result; // Get the zip in base64
       // Send the base64 encoded blob
       if (base64data && entrypoint) {
-        const entrypoints = [
-          `/workspace/code/${entrypoint.path}`,
-        ];
+        const entrypoints = [`/workspace/code/${entrypoint.path}`];
         extraEntrypoints.forEach((entrypoint) => {
           entrypoints.push(entrypoint);
         });
@@ -393,11 +419,12 @@ export const IdeProvider = ({
             base64data as string,
           );
 
-          executionAnalytics("start_execution")
-
+          executionAnalytics("start_execution");
         } catch {
-          error("Failed to run the application. See the traces in the terminal.");
-          return
+          error(
+            "Failed to run the application. See the traces in the terminal.",
+          );
+          return;
         }
         console.log("App started successfully");
       }
@@ -406,12 +433,12 @@ export const IdeProvider = ({
     zip.generateAsync({ type: "blob" }).then(function (content: Blob) {
       reader.readAsDataURL(content);
     });
-  }
+  };
 
   const startWorld = async (world: string) => {
     const manager = ideState.manager;
     let config;
-    
+
     try {
       config = await getWorldConfig(id, world);
     } catch (e: unknown) {
@@ -419,12 +446,15 @@ export const IdeProvider = ({
         console.error("Unable to retrieve world config: " + e.message);
         error("Unable to retrieve world config: " + e.message);
       }
-      return
+      return;
     }
 
     await manager.launchWorld(config.world);
     console.log("World launched!");
-    dispatch({ type: IdeContextActions.CHANGE_DRIVERS, drivers: config.drivers });
+    dispatch({
+      type: IdeContextActions.CHANGE_DRIVERS,
+      drivers: config.drivers,
+    });
     await manager.prepareTools(config.tools, config.tools_config);
     console.log("Tools ready!");
   };
@@ -437,7 +467,46 @@ export const IdeProvider = ({
     await manager.terminateTools();
     await manager.terminateWorld();
     dispatch({ type: IdeContextActions.WORLD_CHANGE });
-    dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
+    dispatch({ type: IdeContextActions.CHANGE_DRIVERS });
+  };
+
+  const download = async (save?: boolean): Promise<void> => {
+    const entrypoint = ideState.openFile;
+
+    if (save === undefined) {
+      publish("autoSave");
+      isCodeUpdatedRef.current = false;
+    }
+
+    if (!isCodeUpdatedRef.current) {
+      saveTimeoutRef.current = window.setTimeout(download, 100, true);
+      return;
+    }
+
+    let userZip: JSZip;
+
+
+    try {
+      userZip = await getUserZip(id, entrypoint, ideState.user);
+    } catch (e) {
+      error("Error running app: failed to retrieve user files");
+      if (e instanceof Error) {
+        console.error("Error reading: " + e.message);
+      }
+      return;
+    }
+
+    userZip.generateAsync({ type: "blob" }).then(function (content) {
+      // Create a download link and trigger download
+      const url = window.URL.createObjectURL(content);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.download = `${name}.zip`; // Set the downloaded file's name
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url); // Clean up after the download
+    });
   };
 
   const execute = async (save?: boolean): Promise<void> => {
@@ -468,7 +537,10 @@ export const IdeProvider = ({
 
     const language = getLanguage(entrypoint.path.split(".").pop());
 
-    if (language === undefined || !supportedLangEntrypoints.includes(language)) {
+    if (
+      language === undefined ||
+      !supportedLangEntrypoints.includes(language)
+    ) {
       error(
         `Failed to run the application. Entrypoint ${entrypoint.path} is not supported.`,
       );
@@ -477,7 +549,7 @@ export const IdeProvider = ({
 
     if (save === undefined) {
       publish("autoSave");
-      isCodeUpdatedRef.current = false
+      isCodeUpdatedRef.current = false;
     }
 
     if (!isCodeUpdatedRef.current) {
@@ -487,23 +559,23 @@ export const IdeProvider = ({
 
     let extraZip: JSZip, userZip: JSZip;
 
-    startLoading()
+    startLoading();
 
     try {
-      userZip = await getUserZip(id, entrypoint, ideState.user)
+      userZip = await getUserZip(id, entrypoint, ideState.user);
     } catch (e) {
       error("Error running app: failed to retrieve user files");
       if (e instanceof Error) {
         console.error("Error reading: " + e.message);
       }
       stopLoading();
-      return
+      return;
     }
 
     if (state === states.PAUSED) {
       const sameZips = await compareZips(userZip, running.content);
       if (sameZips && running.file === entrypoint) {
-        await resume()
+        await resume();
         stopLoading();
         return;
       }
@@ -512,30 +584,35 @@ export const IdeProvider = ({
     dispatch({ type: IdeContextActions.FILE_EXECUTE, runningContent: userZip });
 
     try {
-      extraZip = await getExtraZip(id, entrypoint, language)
+      extraZip = await getExtraZip(id, entrypoint, language);
     } catch (e) {
       error("Error running app: failed to retrieve auxiliary files");
       if (e instanceof Error) {
         console.error("Error reading: " + e.message);
       }
       stopLoading();
-      return
+      return;
     }
 
     const finalZip = await mergeZips(extraZip, userZip);
 
     await play(finalZip);
     stopLoading();
-
   };
 
   const reset = async () => {
     const manager = ideState.manager;
     const state = manager.getState();
 
-    if (state === states.CONNECTED || state === states.IDLE || state === states.WORLD_READY) {
+    if (
+      state === states.CONNECTED ||
+      state === states.IDLE ||
+      state === states.WORLD_READY
+    ) {
       console.error("Simulation is not ready!");
-      warning("Failed to found a running simulation. Please make sure a world is selected.");
+      warning(
+        "Failed to found a running simulation. Please make sure a world is selected.",
+      );
       return;
     }
 
@@ -543,7 +620,7 @@ export const IdeProvider = ({
       return;
     }
 
-    executionAnalytics("reset_world")
+    executionAnalytics("reset_world");
 
     startLoading();
     try {
@@ -551,14 +628,14 @@ export const IdeProvider = ({
     } catch {
       error("Failed to reset the application. See the traces in the terminal.");
     }
-    stopLoading()
+    stopLoading();
 
     console.log("App reseted!");
   };
 
   const kill = async () => {
     const manager = ideState.manager;
-    const world = manager.getWorld()
+    const world = manager.getWorld();
 
     if (world === undefined || world === "") {
       return;
@@ -568,41 +645,43 @@ export const IdeProvider = ({
 
     if (state === states.IDLE || state === states.CONNECTED) {
       console.error("Simulation is not ready!");
-      warning("Failed to found a running simulation. Please make sure a world is selected.");
+      warning(
+        "Failed to found a running simulation. Please make sure a world is selected.",
+      );
       return;
     }
 
-    executionAnalytics("stop_world")
+    executionAnalytics("stop_world");
 
     startLoading();
     try {
-      console.log(state, ideState.ram_state)
+      console.log(state, ideState.ram_state);
       if (state === states.RUNNING || state === states.PAUSED) {
         await killWorld();
       } else if (state === states.TOOLS_READY) {
         await manager.terminateTools();
         await manager.terminateWorld();
         dispatch({ type: IdeContextActions.WORLD_CHANGE });
-        dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
+        dispatch({ type: IdeContextActions.CHANGE_DRIVERS });
       } else {
         await manager.terminateWorld();
         dispatch({ type: IdeContextActions.WORLD_CHANGE });
-        dispatch({ type: IdeContextActions.CHANGE_DRIVERS});
+        dispatch({ type: IdeContextActions.CHANGE_DRIVERS });
       }
     } catch {
-      error("Failed to kill the world.")
+      error("Failed to kill the world.");
     }
-    stopLoading()
+    stopLoading();
   };
 
   const startLoading = () => {
     dispatch({ type: IdeContextActions.DO_ACTION });
-  }
+  };
 
   const stopLoading = () => {
     setTimeout(() => dispatch({ type: IdeContextActions.END_ACTION }), 500);
     // dispatch({ type: IdeContextActions.END_ACTION });
-  }
+  };
 
   const setLayout = (layout: Layout) => {
     dispatch({ type: IdeContextActions.LAYOUT_CHANGE, layout: layout });
@@ -639,10 +718,10 @@ export const IdeProvider = ({
   const getToolState = (id: string) => {
     for (const driver of ideState.drivers) {
       if (driver.id === id) {
-        return driver.active
+        return driver.active;
       }
     }
-    return false
+    return false;
   };
 
   return (
@@ -656,6 +735,7 @@ export const IdeProvider = ({
         availableWorlds: ideState.availableWorlds,
         manager: ideState.manager,
         connect: connect,
+        download: download,
         toolState: {
           set: setToolState,
           get: getToolState,
@@ -664,7 +744,11 @@ export const IdeProvider = ({
         world: { set: setWorld, resource: ideState.world },
         layout: { set: setLayout, resource: ideState.layout },
         user: { set: setUser, resource: ideState.user },
-        toggleTools: { set: setToggleTool, resource: ideState.toggleTool ?? toggleTools[0], list: () => toggleTools },
+        toggleTools: {
+          set: setToggleTool,
+          resource: ideState.toggleTool ?? toggleTools[0],
+          list: () => toggleTools,
+        },
         execution: { execute, reset, kill },
       }}
     >

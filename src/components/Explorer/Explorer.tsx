@@ -114,7 +114,7 @@ const Explorer = ({
     const project = e.detail.project;
     if (project !== undefined && project !== "") {
       try {
-        const file_list = await api.list(project);
+        const file_list = await api.list(project, IDE.user.resource);
         const files = JSON.parse(file_list);
         setFileList(files);
       } catch (e) {
@@ -130,7 +130,7 @@ const Explorer = ({
     console.log("Fecthing file list, the project name is:", IDE.name);
     if (IDE.id !== "") {
       try {
-        const file_list = await api.list(IDE.id);
+        const file_list = await api.list(IDE.id, IDE.user.resource);
         const files = JSON.parse(file_list);
         setFileList(files);
       } catch (e) {
@@ -181,7 +181,7 @@ const Explorer = ({
 
     if (name !== "") {
       try {
-        await api.file.create(IDE.id, location, name);
+        await api.file.create(IDE.id, location, name, IDE.user.resource);
         fetchFileList(); // Update the file list
       } catch (e) {
         if (e instanceof Error) {
@@ -216,9 +216,9 @@ const Explorer = ({
       console.log(deleteEntry);
       try {
         if (deleteType) {
-          await api.folder.delete(IDE.id, deleteEntry.path);
+          await api.folder.delete(IDE.id, deleteEntry.path, IDE.user.resource);
         } else {
-          await api.file.delete(IDE.id, deleteEntry.path);
+          await api.file.delete(IDE.id, deleteEntry.path, IDE.user.resource);
         }
 
         fetchFileList(); // Update the file list
@@ -274,7 +274,7 @@ const Explorer = ({
   ) => {
     if (folder_name !== "") {
       try {
-        await api.folder.create(IDE.id, folder_name, location);
+        await api.folder.create(IDE.id, folder_name, location, IDE.user.resource);
         fetchFileList(); // Update the file list
       } catch (e) {
         if (e instanceof Error) {
@@ -311,9 +311,9 @@ const Explorer = ({
     if (renameEntry) {
       try {
         if (renameEntry.is_dir) {
-          await api.folder.rename(IDE.id, renameEntry.path, new_path);
+          await api.folder.rename(IDE.id, renameEntry.path, new_path, IDE.user.resource);
         } else {
-          await api.file.rename(IDE.id, renameEntry.path, new_path);
+          await api.file.rename(IDE.id, renameEntry.path, new_path, IDE.user.resource);
         }
 
         fetchFileList(); // Update the file list
@@ -373,7 +373,7 @@ const Explorer = ({
 
   ///////////////// DOWNLOAD ///////////////////////////////////////////////////
   const zipFile = async (zip: JSZip, file_path: string, file_name: string) => {
-    const content = await api.file.get(IDE.id, file_path);
+    const content = await api.file.get(IDE.id, file_path, IDE.user.resource);
     zip.file(file_name, content);
   };
 
@@ -496,7 +496,7 @@ const Explorer = ({
         <api.modals.createFile.component
           isOpen={isNewFileModalOpen}
           onSubmit={(project: string, location: string, ...args: any[]) => {
-            api.modals!.createFile!.onCreate(project, location, ...args);
+            api.modals!.createFile!.onCreate(project, location, IDE.user.resource, ...args);
             fetchFileList();
           }}
           onClose={handleCloseNewFileModal}

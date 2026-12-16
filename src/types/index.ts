@@ -1,6 +1,12 @@
 export type {
-  EditorsEntry, Entry,
-  ExplorerEntry, ExtraApi, ExtraEditorProps, Layout, StatusBarComponents, ViewersEntry
+  EditorsEntry,
+  Entry,
+  ExplorerEntry,
+  ExtraApi,
+  ExtraEditorProps,
+  Layout,
+  StatusBarComponents,
+  ViewersEntry,
 } from "./fileTypes";
 
 export type { AccentColorEventData, EventData } from "./events";
@@ -15,6 +21,5 @@ export type { Theme } from "./theme";
 export type {
   CarouselData,
   TimelineComparisonEntry,
-  TimelineEntry
+  TimelineEntry,
 } from "./theory";
-

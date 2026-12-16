@@ -6,4 +6,3 @@ export { IdeProvider } from "./ideProvider";
 export { OptionsProvider, useOptions } from "./optionsProvider";
 export { ThemeProvider, useTheme } from "./themeProvider";
 export { getLanguage, compareZips, mergeZips } from "./ideUtils";
-
