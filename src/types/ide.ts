@@ -5,13 +5,12 @@ import type { Entry, ViewersEntry } from "Types";
 export type Layout = "only-editor" | "only-viewers" | "both";
 export type Resource<T> = {
   set: (resource: T) => void;
-  resource: T,
-}
+  resource: T;
+};
 
 export type ArrayResource<T> = Resource<T> & {
   list: () => T[];
-}
-
+};
 
 export type IdeContext = {
   id: string;
@@ -23,15 +22,16 @@ export type IdeContext = {
   tools: ViewersEntry[];
   toggleTools: ArrayResource<string>;
   toolState: {
-    set: (id:string) => void;
-    get: (id:string) => boolean;
-  },
+    set: (id: string) => void;
+    get: (id: string) => boolean;
+  };
   connect: (state?: string, callback?: () => void) => void;
+  download: () => Promise<void>;
   execution: {
     execute: () => Promise<void>;
     reset: () => Promise<void>;
     kill: () => Promise<void>;
-  }
+  };
 } & IdeContextStates;
 
 export type IdeContextStates = {
@@ -47,7 +47,7 @@ export type IdeInternalContextStates = {
   drivers: ViewersEntry[];
   toggleTool?: string;
   openFile?: Entry;
-  runningFile?: {file:Entry, content:JSZip};
+  runningFile?: { file: Entry; content: JSZip };
   user?: string;
 };
 

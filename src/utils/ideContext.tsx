@@ -35,12 +35,13 @@ const defaultContext: IdeContext = {
     resource: undefined,
   },
   connect: () => {},
+  download: async () => {},
   availableWorlds: [],
   execution: {
     execute: async () => {},
     reset: async () => {},
     kill: async () => {},
-  }
+  },
 };
 
 export const ideContext = createContext(defaultContext);

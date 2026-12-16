@@ -23,6 +23,7 @@ import {
   subscribe,
   unsubscribe,
   useError,
+  useIDE,
   useTheme,
 } from "Utils";
 import TextEditor from "./CodeMirror";
@@ -76,6 +77,7 @@ const FileEditor = ({
 }) => {
   const { error, warning } = useError();
   const theme = useTheme();
+  const IDE = useIDE();
   const iconColor = contrastSelector(
     theme.palette.text,
     theme.palette.darkText,
@@ -185,7 +187,7 @@ const FileEditor = ({
       const fileType = findExt(file.path.split(".").pop());
       setLanguage(fileType);
 
-      const content = await api.file.get(currentProjectname, currentFile);
+      const content = await api.file.get(currentProjectname, currentFile, IDE.user.resource);
       setFileContent(content);
 
       setHasUnsavedChanges(false); // Reset the unsaved changes flag when a new file is loaded
@@ -229,7 +231,7 @@ const FileEditor = ({
     }
 
     try {
-      await api.file.save(currentProjectname, fileToSaveRef.current, content);
+      await api.file.save(currentProjectname, fileToSaveRef.current, content, IDE.user.resource);
       console.log("Auto save completed");
     } catch (e) {
       if (e instanceof Error) {
@@ -249,7 +251,7 @@ const FileEditor = ({
 
         const content = await api.file.get(
           currentProjectname,
-          fileToSaveRef.current,
+          fileToSaveRef.current, IDE.user.resource,
         );
         setFileContent(content);
         setHasUnsavedChanges(false);
@@ -316,7 +318,7 @@ const FileEditor = ({
     }
 
     try {
-      await api.file.save(projectToSave, currentFile, fileContent);
+      await api.file.save(projectToSave, currentFile, fileContent, IDE.user.resource);
       setHasUnsavedChanges(false); // Reset the unsaved changes flag
     } catch (e) {
       if (e instanceof Error) {

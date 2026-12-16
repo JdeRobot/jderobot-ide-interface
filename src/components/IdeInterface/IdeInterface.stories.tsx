@@ -60,14 +60,6 @@ const api: ExtraApi = {
       return new Promise(() => { });
     },
   },
-  worlds: {
-    list: (project: string) => {
-      return new Promise(() => { });
-    },
-    get_config: (world: string) => {
-      return new Promise(() => { });
-    },
-  },
 };
 
 
