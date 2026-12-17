@@ -2,7 +2,7 @@ import { IdeInterface } from "./components";
 export default IdeInterface;
 
 export { VncViewer, SSHConsole } from "./components";
-export { TheoryInterface } from "./components";
+export { TheoryInterface, TheoryUnitInterface } from "./components";
 export {
   StyledStatusBarEntry,
 } from "./components";
@@ -45,6 +45,33 @@ export {
   FormulaSection,
 } from "./components";
 export {
+  StateDiagram,
+  CodeBlock,
+  frames,
+  livePlot,
+  isAllowed,
+  onlyMachineTransitions,
+  reportedValue,
+  reportsState,
+  runCheck,
+  transitionCount,
+  transitionWhen,
+  valueHolds,
+  Mark,
+  TheoryAccent,
+  TheoryButton,
+  TheoryCard,
+  TheoryColumn,
+  TheoryFill,
+  TheoryFragment,
+  TheoryMeter,
+  TheoryMuted,
+  TheoryRow,
+  TheorySim,
+  TheorySimBar,
+  useDeckColors,
+} from "./components";
+export {
   ThemeProvider,
   useTheme,
   OptionsProvider,
@@ -74,4 +101,19 @@ export type {
   CarouselData,
   TimelineComparisonEntry,
   TimelineEntry,
+  Check,
+  CheckResult,
+  LiveData,
+  MachineEdge,
+  MachineState,
+  Question,
+  Sample,
+  Slide,
+  SlideContext,
+  StateMachine,
+  TheoryUnit,
+  Transition,
+  UnitSummary,
+  Visual,
 } from "./types";
+export type { DeckColors } from "./components";

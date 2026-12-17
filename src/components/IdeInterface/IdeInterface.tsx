@@ -124,7 +124,7 @@ const IdeInterface = ({
 
 export default IdeInterface;
 
-const ViewersContainer = ({ splashIcon, layout }: { splashIcon: JSX.Element; layout: Layout }) => {
+export const ViewersContainer = ({ splashIcon, layout }: { splashIcon: JSX.Element; layout: Layout }) => {
     const theme = useTheme();
     const IDE = useIDE();
 
