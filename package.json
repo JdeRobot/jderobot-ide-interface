@@ -1,6 +1,6 @@
 {
     "name": "jderobot-ide-interface",
-    "version": "0.4.92",
+    "version": "0.4.97",
     "main": "dist/jderobot-ide-interface.umd.js",
     "typings": "dist/index.d.ts",
     "files": [

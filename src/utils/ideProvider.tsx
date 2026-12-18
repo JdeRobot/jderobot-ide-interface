@@ -261,25 +261,28 @@ export const IdeProvider = ({
   };
 
   useEffect(() => {
-    subscribe("CommsManagerStateChange", updateState);
     subscribe("autoSaveCompleted", onAutoSaveCompleted);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", updateState);
       unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
-
-      if (hasTriedToConnect.current) {
-        const currManager = CommsManager.getInstance();
-        if (currManager) {
-          currManager.disconnect();
-          CommsManager.deleteInstance();
-          dispatch({ type: IdeContextActions.MANAGER_UPDATE });
-        }
-      }
 
       clearTimeouts([timeoutRef, connectTimeoutRef, saveTimeoutRef]);
     };
   }, []);
+
+  useEffect(() => {
+    subscribe("CommsManagerStateChange", updateState);
+
+    return () => {
+      unsubscribe("CommsManagerStateChange", updateState);
+
+      if (ideState.manager) {
+        ideState.manager.disconnect();
+        CommsManager.deleteInstance();
+        dispatch({ type: IdeContextActions.MANAGER_UPDATE });
+      }
+    };
+  }, [ideState.manager]);
 
   useEffect(() => {
     if (ideState.manager && ideState.world) {
