@@ -1,9 +1,9 @@
 import React from "react";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import YoutubeVideo from "../Theory/YoutubeVideo";
-import { FinishSlide, UnitSummary } from "Types";
+import { DeckColors, FinishSlide, UnitSummary } from "Types";
 import { rich } from "./rich";
-import { DeckColors, useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import { Mark, TheoryButton, TheoryColumn, checkState } from "./Layout";
 import { StyledCheck, StyledChecks, StyledMuted } from "./Layout.styles";
 import {

@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { DeckColors } from "./colors";
+import { DeckColors } from "Types";
 import { slideIn } from "./Layout.styles";
 
 interface ColorProps {

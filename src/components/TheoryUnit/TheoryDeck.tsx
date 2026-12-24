@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import { contrastSelector, useTheme } from "Utils";
+import { contrastSelector, useDeckColors, useTheme } from "Utils";
 import { Layout, LiveData, TheoryUnit, UnitSummary } from "Types";
 import { MenuButton, MenuButtonStroke } from "../Button";
 import { StyledButtonsContainer } from "../ButtonsContainer";
@@ -11,7 +11,6 @@ import {
 } from "../FileEditor/FileEditor.styles";
 import SlideView, { slideSteps } from "./SlideView";
 import { UnitProgress, codesKey, loadStored, store } from "./progress";
-import { useDeckColors } from "./colors";
 import {
   StyledCounter,
   StyledDeck,

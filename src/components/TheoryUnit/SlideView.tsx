@@ -8,7 +8,7 @@ import Quiz from "./Quiz";
 import StateDiagram from "./StateDiagram";
 import { rich } from "./rich";
 import { renderVisual } from "./renderVisual";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import { TheoryColumn, TheoryRow } from "./Layout";
 import {
   StyledCard,

@@ -36,3 +36,7 @@ export const contrastSelector = (
 
   return lightContrast > darkContrast ? light : dark;
 };
+
+// Colour mixed with transparency, for tinted backgrounds and borders
+export const tint = (color: string, percent: number, base = "transparent") =>
+  `color-mix(in srgb, ${color} ${percent}%, ${base})`;

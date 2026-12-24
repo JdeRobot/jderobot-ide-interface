@@ -2,7 +2,7 @@ import React, { CSSProperties, ReactNode } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import {
   ButtonVariant,
   CheckState,

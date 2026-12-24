@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { highlight } from "./CodeBlock";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import { useFitCode } from "./fitCode";
 import {
   StyledEditor,

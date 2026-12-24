@@ -1,6 +1,6 @@
 import React from "react";
 import { MachineEdge, StateMachine } from "Types";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import {
   EdgeKind,
   StyledAction,

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Question } from "Types";
 import { rich } from "./rich";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import { TheoryButton } from "./Layout";
 import {
   Answer,

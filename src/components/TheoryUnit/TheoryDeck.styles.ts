@@ -1,5 +1,6 @@
 import styled, { css, keyframes } from "styled-components";
-import { DeckColors, tint } from "./colors";
+import { DeckColors } from "Types";
+import { tint } from "Utils";
 import {
   EASE,
   MONO,

@@ -69,11 +69,11 @@ export {
   TheoryRow,
   TheorySim,
   TheorySimBar,
-  useDeckColors,
 } from "./components";
 export {
   ThemeProvider,
   useTheme,
+  useDeckColors,
   OptionsProvider,
   useOptions,
   ErrorProvider,
@@ -84,11 +84,13 @@ export {
 } from "./utils";
 
 export type {
+  DeckColors,
   ExtraEditorProps,
   Layout,
   Entry,
   Options,
   Theme,
+  TheoryPalette,
   ExplorerEntry,
   EditorsEntry,
   ViewersEntry,
@@ -116,4 +118,3 @@ export type {
   UnitSummary,
   Visual,
 } from "./types";
-export type { DeckColors } from "./components";

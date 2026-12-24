@@ -17,7 +17,7 @@ export type { Error } from "./error";
 export type { IdeContext, IdeFullContextStates } from "./ide";
 export type { ModalInputSelectIconEntry, ModelRowTypes } from "./modal";
 export type { Options } from "./options";
-export type { Theme } from "./theme";
+export type { DeckColors, Theme, TheoryPalette } from "./theme";
 export type {
   CarouselData,
   TimelineComparisonEntry,

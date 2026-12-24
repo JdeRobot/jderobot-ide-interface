@@ -12,7 +12,7 @@ import StateDiagram from "./StateDiagram";
 import { renderVisual } from "./renderVisual";
 import { rich } from "./rich";
 import { isAllowed, runCheck } from "./checks";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import {
   Mark,
   TheoryButton,

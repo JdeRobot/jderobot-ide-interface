@@ -1,5 +1,5 @@
 import styled, { css, keyframes } from "styled-components";
-import { DeckColors } from "./colors";
+import { DeckColors } from "Types";
 
 interface ColorProps {
   $c: DeckColors;

@@ -1,5 +1,6 @@
 import React, { CSSProperties, ReactNode, useEffect, useRef } from "react";
-import { DeckColors, useDeckColors } from "./colors";
+import { DeckColors } from "Types";
+import { useDeckColors } from "Utils";
 import { useFitCode } from "./fitCode";
 import {
   StyledCode,

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Sample, SlideContext, Visual } from "Types";
 import { rich } from "./rich";
-import { useDeckColors } from "./colors";
+import { useDeckColors } from "Utils";
 import {
   StyledAxis,
   StyledCaption,
@@ -88,7 +88,6 @@ export const frames = (
   return frameOfStep;
 };
 
-const COLORS = ["#ffa726", "#5aa9ff", "#3fbf6a", "#e5534b", "#c792ea"];
 const W = 600;
 const H = 300;
 const PAD = 36;
@@ -152,7 +151,7 @@ const LivePlot = ({
           <polyline
             key={s.key}
             fill="none"
-            stroke={COLORS[i % COLORS.length]}
+            stroke={c.series[i % c.series.length]}
             strokeWidth={2.5}
             points={s.samples
               .filter((p) => p.t >= tStart)
@@ -165,7 +164,7 @@ const LivePlot = ({
         {series.map((s, i) => {
           const last = s.samples[s.samples.length - 1];
           return (
-            <span key={s.key} style={{ color: COLORS[i % COLORS.length] }}>
+            <span key={s.key} style={{ color: c.series[i % c.series.length] }}>
               {s.key}
               {last ? ` = ${+last.v.toFixed(3)}` : " (no data yet)"}
             </span>

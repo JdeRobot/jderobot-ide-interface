@@ -27,5 +27,3 @@ export {
   TheorySim,
   TheorySimBar,
 } from "./Layout";
-export { useDeckColors } from "./colors";
-export type { DeckColors } from "./colors";

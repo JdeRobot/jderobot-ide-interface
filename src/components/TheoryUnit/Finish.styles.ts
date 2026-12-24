@@ -1,5 +1,5 @@
 import styled, { keyframes } from "styled-components";
-import { DeckColors } from "./colors";
+import { DeckColors } from "Types";
 import { EASE, StyledColumn, StyledRow } from "./Layout.styles";
 
 interface ColorProps {
