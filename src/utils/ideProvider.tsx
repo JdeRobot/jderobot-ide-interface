@@ -49,7 +49,6 @@ const initialState: IdeFullContextStates = {
 interface IdeProviderProps {
   id: string;
   name: string;
-  managerAddress: string;
   supportedLangEntrypoints: string[];
   extraEntrypoints: string[];
   supportedTools: ViewersEntry[];
@@ -57,7 +56,7 @@ interface IdeProviderProps {
     execution?: (id: string, event: string) => void;
   };
   listWorlds: (project: string) => Promise<string[]>;
-  connectExtra: () => Promise<void>;
+  setManagerAddress: () => Promise<string|undefined>;
   getUserZip: (id: string, entrypoint: Entry, user?: string) => Promise<JSZip>;
   getExtraZip: (
     id: string,
@@ -71,13 +70,12 @@ interface IdeProviderProps {
 export const IdeProvider = ({
   id,
   name,
-  managerAddress,
   extraEntrypoints,
   supportedLangEntrypoints,
   supportedTools,
   analytics,
   listWorlds,
-  connectExtra,
+  setManagerAddress,
   getUserZip,
   getExtraZip,
   getWorldConfig,
@@ -263,25 +261,28 @@ export const IdeProvider = ({
   };
 
   useEffect(() => {
-    subscribe("CommsManagerStateChange", updateState);
     subscribe("autoSaveCompleted", onAutoSaveCompleted);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", updateState);
       unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
-
-      if (hasTriedToConnect.current) {
-        const currManager = CommsManager.getInstance();
-        if (currManager) {
-          currManager.disconnect();
-          CommsManager.deleteInstance();
-          dispatch({ type: IdeContextActions.MANAGER_UPDATE });
-        }
-      }
 
       clearTimeouts([timeoutRef, connectTimeoutRef, saveTimeoutRef]);
     };
   }, []);
+
+  useEffect(() => {
+    subscribe("CommsManagerStateChange", updateState);
+
+    return () => {
+      unsubscribe("CommsManagerStateChange", updateState);
+
+      if (ideState.manager) {
+        ideState.manager.disconnect();
+        CommsManager.deleteInstance();
+        dispatch({ type: IdeContextActions.MANAGER_UPDATE });
+      }
+    };
+  }, [ideState.manager]);
 
   useEffect(() => {
     if (ideState.manager && ideState.world) {
@@ -306,9 +307,9 @@ export const IdeProvider = ({
     callback?: () => void,
   ) => {
     try {
-      await connectExtra();
+      const ramAddress: string | undefined = await setManagerAddress();
       const currManager = CommsManager.getInstance(
-        managerAddress,
+        ramAddress ?? "ws://127.0.0.1:7163/manager",
         onManagerClose,
       );
       hasTriedToConnect.current = true;
@@ -347,7 +348,7 @@ export const IdeProvider = ({
   };
 
   const waitManagerState = async (state: string, callback: () => void) => {
-    const currManager = CommsManager.getInstance(managerAddress);
+    const currManager = CommsManager.getInstance();
     if (currManager?.getState() === state) {
       callback();
     } else {

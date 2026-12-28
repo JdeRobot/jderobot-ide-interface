@@ -1,5 +1,5 @@
 /* eslint-disable react/react-in-jsx-scope */
-import { Activity, useEffect } from "react";
+import { Activity, useEffect, useRef } from "react";
 import { Terminal as StyledTerminal } from "./SSHConsole.styles";
 
 import { AttachAddon } from "@xterm/addon-attach";
@@ -7,7 +7,6 @@ import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
-import { WebglAddon } from "@xterm/addon-webgl";
 import { useXTerm } from "react-xtermjs";
 import { contrastSelector, useIDE, useTheme } from "Utils";
 
@@ -23,11 +22,11 @@ const Console = ({ ip }: { ip?: string }) => {
     const th = useTheme();
     const IDE = useIDE();
     const { instance, ref } = useXTerm();
+    const timeoutRef = useRef<number | null>(null);
 
     const text = contrastSelector(th.palette.text, th.palette.darkText, th.palette.bg);
 
-    useEffect(() => {
-        if (!enabled(IDE.ram_state)) return;
+    const connect = () => {
         if (instance === null) return;
         if (ref.current === null) return;
 
@@ -38,41 +37,69 @@ const Console = ({ ip }: { ip?: string }) => {
         const cols = instance.cols;
         const rows = instance.rows;
 
-        const ws = new WebSocket(`ws://${ip ? ip : "127.0.0.1"}:7163/console?cols=${cols??80}&rows=${rows??10}`);
-        ws.binaryType = "arraybuffer";
-        ws.onopen = () => {
-            instance.focus();
-        };
+        const ws = new WebSocket(`ws://${ip ? ip : "127.0.0.1"}:7163/console?cols=${cols ?? 80}&rows=${rows ?? 10}`);
 
         // Load the addons
         const attachAddon = new AttachAddon(ws);
-        const webglAddon = new WebglAddon();
         const clipboardAddon = new ClipboardAddon();
         const searchAddon = new SearchAddon();
         const webLinksAddon = new WebLinksAddon();
-        webglAddon.onContextLoss(e => {
-            webglAddon.dispose();
-        });
 
-        instance?.loadAddon(attachAddon);
-        // instance?.loadAddon(webglAddon); // This breaks the style
-        instance?.loadAddon(clipboardAddon);
-        instance?.loadAddon(searchAddon);
-        instance?.loadAddon(webLinksAddon);
+        ws.binaryType = "arraybuffer";
+        ws.onopen = () => {
+            instance.focus();
 
-        const handleResize = () => fitAddon.fit();
+            instance?.loadAddon(attachAddon);
+            instance?.loadAddon(clipboardAddon);
+            instance?.loadAddon(searchAddon);
+            instance?.loadAddon(webLinksAddon);
 
-        instance.onResize(({ cols, rows }) => {
-            const resizeMsg = JSON.stringify({ resize: { cols, rows } });
-            const binaryMsg = new TextEncoder().encode(resizeMsg);
-            ws.send(binaryMsg);
-        });
+            const handleResize = () => fitAddon.fit();
 
-        const resizeObserver = new ResizeObserver(handleResize);
+            instance.onResize(({ cols, rows }) => {
+                const resizeMsg = JSON.stringify({ resize: { cols, rows } });
+                const binaryMsg = new TextEncoder().encode(resizeMsg);
+                ws.send(binaryMsg);
+            });
 
-        resizeObserver.observe(ref.current);
+            const resizeObserver = new ResizeObserver(handleResize);
+
+            resizeObserver.observe(ref.current);
+        };
+
+        const reconnect = () => {
+            attachAddon?.dispose();
+            clipboardAddon?.dispose();
+            searchAddon?.dispose();
+            webLinksAddon?.dispose();
+
+            if (timeoutRef.current) {
+                window.clearTimeout(timeoutRef.current);
+            }
+            timeoutRef.current = window.setTimeout(connect, 1000);
+        };
+
+        ws.addEventListener("close", reconnect);
+        ws.addEventListener("error", reconnect);
+    };
+
+    useEffect(() => {
+        if (!enabled(IDE.ram_state)) return;
+        if (instance === null) return;
+        if (ref.current === null) return;
+
+        connect();
+
         ref.current.focus();
     }, [ref, instance, IDE.ram_state]);
+
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) {
+                window.clearTimeout(timeoutRef.current);
+            }
+        };
+    }, []);
 
     return (
         <Activity mode={IDE.toolState.get("console") ? "visible" : "hidden"}>
