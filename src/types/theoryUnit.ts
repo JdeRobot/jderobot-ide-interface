@@ -159,3 +159,47 @@ export interface TheoryUnit {
   id: string;
   slides: Slide[];
 }
+
+// Simulations drawn on a canvas
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Pose extends Point {
+  a: number;
+}
+
+export type Polygon = Point[];
+
+export interface World {
+  w: number;
+  h: number;
+  obstacles: Polygon[];
+}
+
+// What every frame of a stage receives
+export interface StageFrame {
+  ctx: CanvasRenderingContext2D;
+  // Seconds since the stage started and since the previous frame
+  t: number;
+  dt: number;
+  // World units of one screen pixel, for line widths and fonts
+  px: number;
+  pointer: Point & { inside: boolean; down: boolean };
+}
+
+export interface StagePointer {
+  down?: (p: Point) => void;
+  move?: (p: Point) => void;
+  up?: (p: Point) => void;
+}
+
+// A level of a layered architecture, the fast ones send more pulses down
+export interface DiagramLayer {
+  title: string;
+  sub: string;
+  period: number;
+  color?: string;
+}

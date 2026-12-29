@@ -1,6 +1,6 @@
 import React from "react";
 import { MachineEdge, StateMachine } from "Types";
-import { useDeckColors } from "Utils";
+import { mutedColor, textColor, useTheme } from "Utils";
 import {
   EdgeKind,
   StyledAction,
@@ -10,7 +10,6 @@ import {
   StyledEdgeLabel,
   StyledNode,
   StyledReveal,
-  edgeColor,
 } from "./StateDiagram.styles";
 
 const ARROWS: EdgeKind[] = ["idle", "hot", "bad"];
@@ -108,7 +107,13 @@ const StateDiagram = ({
   badEdge?: { from: string | null; to: string } | null;
   show?: DiagramShow;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
+  const edgeColor = (kind: EdgeKind) =>
+    kind === "hot"
+      ? theme.palette.primary
+      : kind === "bad"
+        ? theme.palette.error
+        : mutedColor(theme);
   const { transitions = true, events = true, actions = true } = show;
   const nodes = new Map(machine.states.map((s) => [s.name, s]));
   const center = {
@@ -179,7 +184,7 @@ const StateDiagram = ({
             markerHeight="7"
             orient="auto-start-reverse"
           >
-            <StyledArrow $fill={edgeColor(c, k)} d="M 0 0 L 10 5 L 0 10 z" />
+            <StyledArrow color={edgeColor(k)} d="M 0 0 L 10 5 L 0 10 z" />
           </marker>
         ))}
       </defs>
@@ -188,14 +193,19 @@ const StateDiagram = ({
         {edges.map((e) => {
           const hot = hotEdge === e.id;
           return (
-            <StyledEdge key={e.id} $c={c} $kind={hot ? "hot" : "idle"}>
+            <StyledEdge
+              key={e.id}
+              color={edgeColor(hot ? "hot" : "idle")}
+              $kind={hot ? "hot" : "idle"}
+            >
               <path
                 d={e.d}
                 markerEnd={`url(#th-arrow-${hot ? "hot" : "idle"})`}
               />
               {e.label && (
                 <StyledEdgeLabel
-                  $c={c}
+                  color={textColor(theme)}
+                  soft={mutedColor(theme)}
                   $hot={hot}
                   $on={events}
                   x={e.at.x}
@@ -209,20 +219,32 @@ const StateDiagram = ({
           );
         })}
         {bad && (
-          <StyledEdge $c={c} $kind="bad">
+          <StyledEdge color={edgeColor("bad")} $kind="bad">
             <path d={bad.d} markerEnd="url(#th-arrow-bad)" />
           </StyledEdge>
         )}
       </StyledReveal>
 
       {machine.states.map((s) => (
-        <StyledNode key={s.name} $c={c} $active={active === s.name}>
+        <StyledNode
+          key={s.name}
+          accent={theme.palette.primary}
+          bg={theme.palette.bg}
+          color={textColor(theme)}
+          soft={mutedColor(theme)}
+          $active={active === s.name}
+        >
           <circle cx={s.x} cy={s.y} r={R} />
           <text x={s.x} y={s.action && actions ? s.y - 4 : s.y + 6}>
             {s.name}
           </text>
           {s.action && (
-            <StyledAction $c={c} $on={actions} x={s.x} y={s.y + 20}>
+            <StyledAction
+              soft={mutedColor(theme)}
+              $on={actions}
+              x={s.x}
+              y={s.y + 20}
+            >
               {s.action}
             </StyledAction>
           )}

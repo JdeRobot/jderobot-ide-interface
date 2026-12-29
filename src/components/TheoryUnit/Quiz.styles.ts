@@ -1,16 +1,5 @@
-import styled, { css } from "styled-components";
-import { DeckColors } from "Types";
-import { tint } from "Utils";
+import styled from "styled-components";
 import { StyledColumn, slideIn } from "./Layout.styles";
-
-interface ColorProps {
-  $c: DeckColors;
-}
-
-export type Answer = "right" | "wrong" | null;
-
-const answerColor = (c: DeckColors, answer: Answer) =>
-  answer === "right" ? c.ok : answer === "wrong" ? c.bad : null;
 
 export const StyledQuiz = styled(StyledColumn)`
   max-width: 48em;
@@ -28,20 +17,30 @@ export const StyledScore = styled.div`
   gap: 4px;
 `;
 
-export const StyledScoreDot = styled.span<
-  ColorProps & { $answer: Answer; $current: boolean }
->`
+interface StyledScoreDotProps {
+  accent?: string;
+  border?: string;
+  color?: string;
+  $current: boolean;
+}
+
+export const StyledScoreDot = styled.span<StyledScoreDotProps>`
   width: 1.8em;
   height: 4px;
   border-radius: 2px;
   cursor: pointer;
-  background: ${(p) =>
-    p.$current ? p.$c.accent : (answerColor(p.$c, p.$answer) ?? p.$c.line)};
+  background: ${(p) => (p.$current ? p.accent : (p.color ?? p.border))};
   transition: background 0.25s;
 `;
 
-export const StyledTag = styled.span<ColorProps & { $ok?: boolean }>`
-  color: ${(p) => (p.$ok ? p.$c.ok : p.$c.muted)};
+interface StyledTagProps {
+  active?: string;
+  soft?: string;
+  $ok?: boolean;
+}
+
+export const StyledTag = styled.span<StyledTagProps>`
+  color: ${(p) => (p.$ok ? p.active : p.soft)};
   font-size: 0.8em;
 `;
 
@@ -57,25 +56,39 @@ export const StyledOptions = styled.div`
   gap: 0.6em;
 `;
 
-export const StyledLetter = styled.span<ColorProps & { $answer: Answer }>`
+interface StyledLetterProps {
+  bg?: string;
+  color?: string;
+  roundness?: number;
+}
+
+export const StyledLetter = styled.span<StyledLetterProps>`
   flex: 0 0 1.7em;
   height: 1.7em;
   display: grid;
   place-items: center;
-  border-radius: ${(p) => p.$c.roundness}px;
-  background: ${(p) => answerColor(p.$c, p.$answer) ?? p.$c.accent2};
-  color: ${(p) => (p.$answer ? p.$c.onStatus : p.$c.onAccent)};
+  border-radius: ${(p) => p.roundness}px;
+  background: ${(p) => p.bg};
+  color: ${(p) => p.color};
   font-size: 0.85em;
   font-weight: 700;
   transition: background 0.2s;
 `;
 
-export const StyledOption = styled.button<ColorProps & { $answer: Answer }>`
+interface StyledOptionProps {
+  accent?: string;
+  bg?: string;
+  border?: string;
+  color?: string;
+  roundness?: number;
+}
+
+export const StyledOption = styled.button<StyledOptionProps>`
   appearance: none;
   text-align: left;
   font: inherit;
-  color: ${(p) => p.$c.text};
-  border-radius: ${(p) => p.$c.roundness}px;
+  color: ${(p) => p.color};
+  border-radius: ${(p) => p.roundness}px;
   padding: 0.55em 0.8em;
   cursor: pointer;
   display: flex;
@@ -85,16 +98,11 @@ export const StyledOption = styled.button<ColorProps & { $answer: Answer }>`
     border-color 0.2s,
     background 0.2s,
     transform 0.2s;
-  ${(p) => {
-    const color = answerColor(p.$c, p.$answer);
-    return css`
-      border: 1px solid ${color ?? p.$c.line};
-      background: ${color ? tint(color, 12, p.$c.code.bg) : p.$c.code.bg};
-    `;
-  }}
+  border: 1px solid ${(p) => p.border};
+  background: ${(p) => p.bg};
 
   &:hover:not(:disabled) {
-    border-color: ${(p) => p.$c.accent};
+    border-color: ${(p) => p.accent};
     transform: translateX(0.25em);
   }
 
@@ -103,10 +111,15 @@ export const StyledOption = styled.button<ColorProps & { $answer: Answer }>`
   }
 `;
 
-export const StyledWhy = styled.div<ColorProps>`
-  border-left: 3px solid ${(p) => p.$c.accent};
+interface StyledWhyProps {
+  accent?: string;
+  soft?: string;
+}
+
+export const StyledWhy = styled.div<StyledWhyProps>`
+  border-left: 3px solid ${(p) => p.accent};
   padding-left: 0.8em;
-  color: ${(p) => p.$c.muted};
+  color: ${(p) => p.soft};
   font-size: 0.9em;
   animation: ${slideIn} 0.3s ease both;
 `;

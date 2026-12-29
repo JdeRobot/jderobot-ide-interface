@@ -8,7 +8,7 @@ import Quiz from "./Quiz";
 import StateDiagram from "./StateDiagram";
 import { rich } from "./rich";
 import { renderVisual } from "./renderVisual";
-import { useDeckColors } from "Utils";
+import { mutedColor, textColor, useTheme } from "Utils";
 import { TheoryColumn, TheoryRow } from "./Layout";
 import {
   StyledCard,
@@ -64,7 +64,7 @@ const SlideView = ({
   // Put the visual on the left so consecutive slides do not look the same
   flip: boolean;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
 
   switch (slide.type) {
     case "title":
@@ -73,12 +73,14 @@ const SlideView = ({
           <StyledHeroText>
             <h1>{rich(slide.title)}</h1>
             {slide.subtitle && (
-              <StyledMuted $c={c} $size={1.1}>
+              <StyledMuted soft={mutedColor(theme)} $size={1.1}>
                 {rich(slide.subtitle)}
               </StyledMuted>
             )}
             {slide.tags && (
-              <StyledMuted $c={c}>{slide.tags.join(" · ")}</StyledMuted>
+              <StyledMuted soft={mutedColor(theme)}>
+                {slide.tags.join(" · ")}
+              </StyledMuted>
             )}
           </StyledHeroText>
           {slide.visual && (
@@ -106,13 +108,22 @@ const SlideView = ({
                   return (
                     <StyledPoint
                       key={i}
-                      $c={c}
+                      accent={theme.palette.primary}
+                      color={textColor(theme)}
+                      roundness={theme.roundness}
                       $on={i <= shown}
                       $now={now}
                       $reveal={reveal}
                       $delay={i * 0.08}
                     >
-                      <StyledPointNumber $c={c} $lit={now || !reveal}>
+                      <StyledPointNumber
+                        accent={theme.palette.primary}
+                        accentText={textColor(theme, theme.palette.primary)}
+                        altBg={theme.palette.bgLight}
+                        roundness={theme.roundness}
+                        soft={mutedColor(theme)}
+                        $lit={now || !reveal}
+                      >
                         {i + 1}
                       </StyledPointNumber>
                       <div>
@@ -161,7 +172,7 @@ const SlideView = ({
               {slide.visual && (
                 <StyledFill>{renderVisual(slide.visual, ctx)}</StyledFill>
               )}
-              <StyledCard $c={c} key={ctx.step}>
+              <StyledCard accent={theme.palette.primary} key={ctx.step}>
                 <StyledFragment as="p" $on>
                   {rich(step.text)}
                 </StyledFragment>

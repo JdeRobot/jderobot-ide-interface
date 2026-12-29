@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Sample, SlideContext, Visual } from "Types";
+import { Sample, SlideContext, Theme, Visual } from "Types";
 import { rich } from "./rich";
-import { useDeckColors } from "Utils";
+import { lineColor, mutedColor, useTheme } from "Utils";
 import {
   StyledAxis,
   StyledCaption,
@@ -24,7 +24,7 @@ const Frames = ({
   captions?: string[];
   index: number;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
   return (
     <StyledFigure>
       <StyledFramesStage>
@@ -38,7 +38,9 @@ const Frames = ({
         ))}
       </StyledFramesStage>
       {captions?.[index] && (
-        <StyledCaption $c={c}>{rich(captions[index])}</StyledCaption>
+        <StyledCaption soft={mutedColor(theme)}>
+          {rich(captions[index])}
+        </StyledCaption>
       )}
     </StyledFigure>
   );
@@ -88,6 +90,17 @@ export const frames = (
   return frameOfStep;
 };
 
+// One colour of the theme per line of the plot
+const seriesColor = ({ palette }: Theme, index: number) => {
+  const colors = [
+    palette.primary,
+    palette.progressBar.color,
+    palette.success,
+    palette.error,
+  ];
+  return colors[index % colors.length];
+};
+
 const W = 600;
 const H = 300;
 const PAD = 36;
@@ -105,7 +118,7 @@ const LivePlot = ({
   min?: number;
   max?: number;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
   const all = series.flatMap((s) => s.samples);
   const tEnd = all.length ? Math.max(...all.map((s) => s.t)) : window;
   const tStart = Math.max(0, tEnd - window);
@@ -123,24 +136,53 @@ const LivePlot = ({
   return (
     <StyledFigure>
       <StyledPlot
-        $c={c}
+        altBg={theme.palette.bgLight}
+        border={lineColor(theme)}
+        roundness={theme.roundness}
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
       >
-        <StyledAxis $c={c} x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} />
-        <StyledAxis $c={c} x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} />
-        <StyledTick $c={c} x={PAD - 6} y={y(hi) + 4} textAnchor="end">
+        <StyledAxis
+          border={lineColor(theme)}
+          x1={PAD}
+          y1={H - PAD}
+          x2={W - PAD}
+          y2={H - PAD}
+        />
+        <StyledAxis
+          border={lineColor(theme)}
+          x1={PAD}
+          y1={PAD}
+          x2={PAD}
+          y2={H - PAD}
+        />
+        <StyledTick
+          soft={mutedColor(theme)}
+          x={PAD - 6}
+          y={y(hi) + 4}
+          textAnchor="end"
+        >
           {+hi.toFixed(2)}
         </StyledTick>
-        <StyledTick $c={c} x={PAD - 6} y={y(lo) + 4} textAnchor="end">
+        <StyledTick
+          soft={mutedColor(theme)}
+          x={PAD - 6}
+          y={y(lo) + 4}
+          textAnchor="end"
+        >
           {+lo.toFixed(2)}
         </StyledTick>
-        <StyledTick $c={c} x={W - PAD} y={H - PAD + 18} textAnchor="end">
+        <StyledTick
+          soft={mutedColor(theme)}
+          x={W - PAD}
+          y={H - PAD + 18}
+          textAnchor="end"
+        >
           {tEnd.toFixed(1)} s
         </StyledTick>
         {target !== undefined && (
           <StyledTarget
-            $c={c}
+            soft={mutedColor(theme)}
             x1={PAD}
             x2={W - PAD}
             y1={y(target)}
@@ -151,7 +193,7 @@ const LivePlot = ({
           <polyline
             key={s.key}
             fill="none"
-            stroke={c.series[i % c.series.length]}
+            stroke={seriesColor(theme, i)}
             strokeWidth={2.5}
             points={s.samples
               .filter((p) => p.t >= tStart)
@@ -160,11 +202,11 @@ const LivePlot = ({
           />
         ))}
       </StyledPlot>
-      <StyledCaption $c={c}>
+      <StyledCaption soft={mutedColor(theme)}>
         {series.map((s, i) => {
           const last = s.samples[s.samples.length - 1];
           return (
-            <span key={s.key} style={{ color: c.series[i % c.series.length] }}>
+            <span key={s.key} style={{ color: seriesColor(theme, i) }}>
               {s.key}
               {last ? ` = ${+last.v.toFixed(3)}` : " (no data yet)"}
             </span>

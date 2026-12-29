@@ -12,7 +12,7 @@ import StateDiagram from "./StateDiagram";
 import { renderVisual } from "./renderVisual";
 import { rich } from "./rich";
 import { isAllowed, runCheck } from "./checks";
-import { useDeckColors } from "Utils";
+import { lineColor, mutedColor, textColor, useTheme } from "Utils";
 import {
   Mark,
   TheoryButton,
@@ -50,7 +50,7 @@ const Challenge = ({
   onEdit: () => void;
   onPass: () => void;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
   const [hints, setHints] = useState(0);
   const runner = useRunner();
   const { ready, running } = runner;
@@ -130,16 +130,20 @@ const Challenge = ({
           </StyledToolbarEnd>
         </StyledToolbar>
         {code === null ? (
-          <StyledEditor $c={c} />
+          <StyledEditor
+            accent={theme.palette.primary}
+            border={lineColor(theme)}
+            roundness={theme.roundness}
+          />
         ) : (
           <CodeEditor value={code} onChange={onCodeChange} />
         )}
-        <StyledMuted $c={c}>
+        <StyledMuted soft={mutedColor(theme)}>
           Click a ___ or press Tab to fill the next one · saved as academy.py
         </StyledMuted>
         {hints > 0 && (
-          <StyledCard $c={c}>
-            <StyledMuted as="div" $c={c}>
+          <StyledCard accent={theme.palette.primary}>
+            <StyledMuted as="div" soft={mutedColor(theme)}>
               {allHints.slice(0, hints).map((h) => (
                 <div key={h}>{rich(h)}</div>
               ))}
@@ -149,7 +153,7 @@ const Challenge = ({
       </TheoryColumn>
 
       <TheoryColumn flex={0.8}>
-        <StyledMuted $c={c}>{rich(slide.intro)}</StyledMuted>
+        <StyledMuted soft={mutedColor(theme)}>{rich(slide.intro)}</StyledMuted>
         {machine && (
           <StyledFill>
             <StateDiagram
@@ -169,7 +173,8 @@ const Challenge = ({
           {results.map((r) => (
             <StyledCheck
               key={r.label}
-              $c={c}
+              color={textColor(theme)}
+              soft={mutedColor(theme)}
               $state={checkState(r.ok, r.failed)}
             >
               <Mark state={checkState(r.ok, r.failed)} />
@@ -181,7 +186,7 @@ const Challenge = ({
           ))}
         </StyledChecks>
         {passed && (
-          <StyledBanner $c={c}>
+          <StyledBanner active={theme.palette.success}>
             {rich(slide.success ?? "Challenge completed.")}
           </StyledBanner>
         )}

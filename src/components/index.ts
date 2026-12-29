@@ -10,3 +10,4 @@ export * from "./ProgressBar";
 export * from "./Dropdown";
 export * from "./Theory";
 export * from "./TheoryUnit";
+export * from "./TheorySimulation";

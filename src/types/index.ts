@@ -17,7 +17,7 @@ export type { Error } from "./error";
 export type { IdeContext, IdeFullContextStates } from "./ide";
 export type { ModalInputSelectIconEntry, ModelRowTypes } from "./modal";
 export type { Options } from "./options";
-export type { DeckColors, Theme, TheoryPalette } from "./theme";
+export type { Theme } from "./theme";
 export type {
   CarouselData,
   TimelineComparisonEntry,
@@ -27,17 +27,24 @@ export type {
   ChallengeSlide,
   Check,
   CheckResult,
+  DiagramLayer,
   FinishSlide,
   LiveData,
   MachineEdge,
   MachineState,
+  Point,
+  Polygon,
+  Pose,
   Question,
   Sample,
   Slide,
   SlideContext,
+  StageFrame,
+  StagePointer,
   StateMachine,
   TheoryUnit,
   Transition,
   UnitSummary,
   Visual,
+  World,
 } from "./theoryUnit";

@@ -4,11 +4,11 @@ import { python } from "@codemirror/lang-python";
 import { languageServerExtensions, LSPClient, Transport } from "@codemirror/lsp-client";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
-import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
 import CodeMirror, { EditorView, keymap } from "@uiw/react-codemirror";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef, useState } from "react";
 import { useIDE, useTheme } from "Utils";
+import { codeTheme } from "./codeTheme";
 import { StyledCodeContainer } from "./CodeMirror.styles";
 import SearchPanel from "./CustomSearch";
 
@@ -107,7 +107,7 @@ const FileEditor = ({
         >
             <CodeMirror
                 value={fileContent}
-                theme={theme.monacoTheme === "dark" ? vscodeDark : vscodeLight}
+                theme={codeTheme(theme)}
                 onChange={(newContent: any) => {
                     setFileContent(newContent);
                     // TODO: analytics

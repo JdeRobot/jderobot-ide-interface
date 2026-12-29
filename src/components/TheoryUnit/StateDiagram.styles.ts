@@ -1,11 +1,6 @@
 import styled, { css, keyframes } from "styled-components";
-import { DeckColors } from "Types";
 import { tint } from "Utils";
 import { MONO, noMotion } from "./Layout.styles";
-
-interface ColorProps {
-  $c: DeckColors;
-}
 
 const dash = keyframes`
   to {
@@ -24,34 +19,50 @@ export const StyledReveal = styled.g<{ $on: boolean }>`
   transition: opacity 0.4s ease;
 `;
 
-export const StyledArrow = styled.path<{ $fill: string }>`
-  fill: ${(p) => p.$fill};
+interface StyledArrowProps {
+  color?: string;
+}
+
+export const StyledArrow = styled.path<StyledArrowProps>`
+  fill: ${(p) => p.color};
 `;
 
-export const StyledNode = styled.g<ColorProps & { $active: boolean }>`
+interface StyledNodeProps {
+  accent?: string;
+  bg?: string;
+  color?: string;
+  soft?: string;
+  $active: boolean;
+}
+
+export const StyledNode = styled.g<StyledNodeProps>`
   & circle {
-    fill: ${(p) =>
-      p.$active ? tint(p.$c.accent, 18, p.$c.surface) : p.$c.surface};
-    stroke: ${(p) => (p.$active ? p.$c.accent : p.$c.muted)};
+    fill: ${(p) => (p.$active ? tint(p.accent, 18, p.bg) : p.bg)};
+    stroke: ${(p) => (p.$active ? p.accent : p.soft)};
     stroke-width: ${(p) => (p.$active ? 3 : 2)};
     filter: ${(p) =>
-      p.$active ? `drop-shadow(0 0 10px ${p.$c.accent})` : "none"};
+      p.$active ? `drop-shadow(0 0 10px ${p.accent})` : "none"};
     transition:
       fill 0.3s,
       stroke 0.3s;
   }
 
   & text {
-    fill: ${(p) => p.$c.text};
+    fill: ${(p) => p.color};
     font-weight: 600;
     font-size: 19px;
     text-anchor: middle;
   }
 `;
 
-export const StyledAction = styled.text<ColorProps & { $on: boolean }>`
+interface StyledActionProps {
+  soft?: string;
+  $on: boolean;
+}
+
+export const StyledAction = styled.text<StyledActionProps>`
   && {
-    fill: ${(p) => p.$c.muted};
+    fill: ${(p) => p.soft};
     font-weight: 400;
     font-size: 15px;
     font-family: ${MONO};
@@ -62,13 +73,14 @@ export const StyledAction = styled.text<ColorProps & { $on: boolean }>`
 
 export type EdgeKind = "idle" | "hot" | "bad";
 
-export const edgeColor = (c: DeckColors, kind: EdgeKind) =>
-  kind === "hot" ? c.accent : kind === "bad" ? c.bad : c.muted;
+interface StyledEdgeProps {
+  $kind: EdgeKind;
+}
 
-export const StyledEdge = styled.g<ColorProps & { $kind: EdgeKind }>`
+export const StyledEdge = styled.g<StyledEdgeProps>`
   & path {
     fill: none;
-    stroke: ${(p) => edgeColor(p.$c, p.$kind)};
+    stroke: ${(p) => p.color};
     stroke-width: ${(p) => (p.$kind === "idle" ? 1.8 : 2.6)};
     transition: stroke 0.3s;
     ${(p) =>
@@ -86,13 +98,15 @@ export const StyledEdge = styled.g<ColorProps & { $kind: EdgeKind }>`
   }
 `;
 
-export const StyledEdgeLabel = styled.text<
-  ColorProps & {
-    $hot: boolean;
-    $on: boolean;
-  }
->`
-  fill: ${(p) => (p.$hot ? p.$c.text : p.$c.muted)};
+interface StyledEdgeLabelProps {
+  color?: string;
+  soft?: string;
+  $hot: boolean;
+  $on: boolean;
+}
+
+export const StyledEdgeLabel = styled.text<StyledEdgeLabelProps>`
+  fill: ${(p) => (p.$hot ? p.color : p.soft)};
   font-size: 16px;
   opacity: ${(p) => (p.$on ? 1 : 0)};
   transition: opacity 0.4s ease;

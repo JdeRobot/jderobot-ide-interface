@@ -1,5 +1,4 @@
 import styled, { css, keyframes } from "styled-components";
-import { DeckColors } from "Types";
 import { tint } from "Utils";
 import {
   EASE,
@@ -13,18 +12,19 @@ import {
   StyledVisual,
 } from "./Layout.styles";
 
-interface ColorProps {
-  $c: DeckColors;
+interface StyledDeckProps {
+  bg?: string;
+  color?: string;
 }
 
-export const StyledDeck = styled.div<ColorProps>`
+export const StyledDeck = styled.div<StyledDeckProps>`
   position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: ${(p) => p.$c.surface};
-  color: ${(p) => p.$c.text};
+  background: ${(p) => p.bg};
+  color: ${(p) => p.color};
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   text-align: left;
@@ -49,9 +49,14 @@ export const StyledStage = styled.div`
   font-size: clamp(14px, min(1.9cqw, 2.8cqh), 24px);
 `;
 
-export const StyledSlide = styled.div<
-  ColorProps & { $back: boolean; $hero: boolean }
->`
+interface StyledSlideProps {
+  accent?: string;
+  altBg?: string;
+  $back: boolean;
+  $hero: boolean;
+}
+
+export const StyledSlide = styled.div<StyledSlideProps>`
   position: absolute;
   inset: 0;
   padding: 2em 2.8em 4.4em;
@@ -85,7 +90,7 @@ export const StyledSlide = styled.div<
     flex: 0 0 0.3em;
     height: 1em;
     border-radius: 2px;
-    background: ${(p) => p.$c.accent};
+    background: ${(p) => p.accent};
   }
 
   & p {
@@ -100,14 +105,18 @@ export const StyledSlide = styled.div<
   & code {
     font-family: ${MONO};
     font-size: 0.9em;
-    background: ${(p) => p.$c.surface2};
+    background: ${(p) => p.altBg};
     padding: 0.05em 0.3em;
     border-radius: 3px;
   }
 `;
 
-export const StyledKicker = styled.div<ColorProps>`
-  color: ${(p) => p.$c.accentInk};
+interface StyledKickerProps {
+  accent?: string;
+}
+
+export const StyledKicker = styled.div<StyledKickerProps>`
+  color: ${(p) => p.accent};
   font-size: 0.8em;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -177,26 +186,29 @@ export const StyledPoints = styled.ol`
   gap: 0.7em;
 `;
 
-export const StyledPoint = styled.li<
-  ColorProps & {
-    $on: boolean;
-    $now: boolean;
-    $reveal: boolean;
-    $delay: number;
-  }
->`
+interface StyledPointProps {
+  accent?: string;
+  color?: string;
+  roundness?: number;
+  $on: boolean;
+  $now: boolean;
+  $reveal: boolean;
+  $delay: number;
+}
+
+export const StyledPoint = styled.li<StyledPointProps>`
   ${(p) => fragment(p.$on)}
   display: flex;
   gap: 0.9em;
   align-items: flex-start;
   line-height: 1.45;
   padding: 0.55em 0.8em;
-  border-radius: ${(p) => p.$c.roundness}px;
+  border-radius: ${(p) => p.roundness}px;
   /* The point just revealed is marked without fading the others */
   border: 1px solid
-    ${(p) => (p.$reveal && p.$now ? tint(p.$c.accent, 45) : "transparent")};
+    ${(p) => (p.$reveal && p.$now ? tint(p.accent, 45) : "transparent")};
   background: ${(p) =>
-    p.$reveal && p.$now ? tint(p.$c.accent, 9) : "transparent"};
+    p.$reveal && p.$now ? tint(p.accent, 9) : "transparent"};
   transition:
     opacity 0.4s ease,
     transform 0.4s ease,
@@ -215,23 +227,32 @@ export const StyledPoint = styled.li<
   & b {
     display: block;
     font-weight: 700;
-    color: ${(p) => p.$c.accentInk};
+    color: ${(p) => p.accent};
   }
 
   & span {
-    color: ${(p) => p.$c.text};
+    color: ${(p) => p.color};
   }
 `;
 
-export const StyledPointNumber = styled.span<ColorProps & { $lit: boolean }>`
+interface StyledPointNumberProps {
+  accent?: string;
+  accentText?: string;
+  altBg?: string;
+  roundness?: number;
+  soft?: string;
+  $lit: boolean;
+}
+
+export const StyledPointNumber = styled.span<StyledPointNumberProps>`
   && {
     flex: 0 0 1.7em;
     height: 1.7em;
     display: grid;
     place-items: center;
-    border-radius: ${(p) => p.$c.roundness}px;
-    background: ${(p) => (p.$lit ? p.$c.accent : p.$c.surface2)};
-    color: ${(p) => (p.$lit ? p.$c.onAccent : p.$c.muted)};
+    border-radius: ${(p) => p.roundness}px;
+    background: ${(p) => (p.$lit ? p.accent : p.altBg)};
+    color: ${(p) => (p.$lit ? p.accentText : p.soft)};
     font-size: 0.8em;
     font-weight: 700;
     margin-top: 0.1em;
@@ -274,12 +295,19 @@ export const StyledNextBar = styled.div`
   ${noMotion}
 `;
 
-export const StyledNext = styled.button<ColorProps>`
+interface StyledNextProps {
+  accent?: string;
+  accentText?: string;
+  hover?: string;
+  roundness?: number;
+}
+
+export const StyledNext = styled.button<StyledNextProps>`
   appearance: none;
   border: 0;
-  border-radius: ${(p) => p.$c.roundness}px;
-  background: ${(p) => p.$c.accent};
-  color: ${(p) => p.$c.onAccent};
+  border-radius: ${(p) => p.roundness}px;
+  background: ${(p) => p.accent};
+  color: ${(p) => p.accentText};
   font: inherit;
   font-size: 0.9em;
   font-weight: 700;
@@ -295,11 +323,11 @@ export const StyledNext = styled.button<ColorProps>`
     background 0.2s,
     transform 0.2s;
   /* A gentle reminder when the student stays on a slide */
-  animation: ${(p) => nudge(p.$c.accent)} 2.6s 5s ease-in-out infinite;
+  animation: ${(p) => nudge(p.accent)} 2.6s 5s ease-in-out infinite;
   ${noMotion}
 
   &:hover {
-    background: ${(p) => p.$c.accent2};
+    background: ${(p) => p.hover};
     transform: translateY(-2px);
     animation: none;
   }

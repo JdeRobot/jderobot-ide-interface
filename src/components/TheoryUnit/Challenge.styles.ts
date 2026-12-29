@@ -1,10 +1,5 @@
 import styled from "styled-components";
-import { DeckColors } from "Types";
 import { slideIn } from "./Layout.styles";
-
-interface ColorProps {
-  $c: DeckColors;
-}
 
 export const StyledToolbar = styled.div`
   display: flex;
@@ -20,10 +15,14 @@ export const StyledToolbarEnd = styled.span`
   margin-left: auto;
 `;
 
-export const StyledBanner = styled.div<ColorProps>`
-  border-left: 3px solid ${(p) => p.$c.ok};
+interface StyledBannerProps {
+  active?: string;
+}
+
+export const StyledBanner = styled.div<StyledBannerProps>`
+  border-left: 3px solid ${(p) => p.active};
   padding: 0.3em 0 0.3em 0.8em;
   font-weight: 600;
-  color: ${(p) => p.$c.ok};
+  color: ${(p) => p.active};
   animation: ${slideIn} 0.35s ease both;
 `;

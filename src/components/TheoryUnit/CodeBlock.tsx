@@ -1,111 +1,84 @@
-import React, { CSSProperties, ReactNode, useEffect, useRef } from "react";
-import { DeckColors } from "Types";
-import { useDeckColors } from "Utils";
+import { python } from "@codemirror/lang-python";
+import { Decoration, EditorView } from "@codemirror/view";
+import CodeMirror from "@uiw/react-codemirror";
+import React, { CSSProperties, useEffect, useMemo, useRef } from "react";
+import { codeTheme } from "../FileEditor/codeTheme";
+import { lineColor, useTheme } from "Utils";
+import { showBlanks } from "./blanks";
+import { StyledCode } from "./Code.styles";
 import { useFitCode } from "./fitCode";
-import {
-  StyledCode,
-  StyledCodeLine,
-  StyledToken,
-  TokenKind,
-} from "./Code.styles";
 
-const KEYWORDS = new Set([
-  "import",
-  "from",
-  "while",
-  "if",
-  "elif",
-  "else",
-  "def",
-  "global",
-  "return",
-  "True",
-  "False",
-  "None",
-  "and",
-  "or",
-  "not",
-]);
-
-const TOKEN =
-  /(#.*$)|("[^"]*"|'[^']*')|(\b\d+(?:\.\d+)?\b)|(___)|([A-Za-z_]\w*)(?=\()|([A-Za-z_]\w*)/g;
-
-// Tiny Python highlighter for slides
-export const highlight = (line: string, c: DeckColors): ReactNode[] => {
-  const out: ReactNode[] = [];
-  let last = 0;
-  let m: RegExpExecArray | null;
-  TOKEN.lastIndex = 0;
-  while ((m = TOKEN.exec(line)) !== null) {
-    if (m.index > last) {
-      out.push(line.slice(last, m.index));
-    }
-    const [text, com, str, num, blank, fn, word] = m;
-    const kind: TokenKind | null = com
-      ? "com"
-      : str
-        ? "str"
-        : num
-          ? "num"
-          : blank
-            ? "blank"
-            : fn
-              ? "fn"
-              : word && KEYWORDS.has(word)
-                ? "kw"
-                : null;
-    if (kind) {
-      out.push(
-        <StyledToken key={m.index} $c={c} $kind={kind}>
-          {text}
-        </StyledToken>,
-      );
-    } else {
-      out.push(text);
-    }
-    last = m.index + text.length;
-  }
-  if (last < line.length) {
-    out.push(line.slice(last));
-  }
-  return out;
-};
+const markLines = (lines: number[]) =>
+  EditorView.decorations.compute(["doc"], ({ doc }) =>
+    Decoration.set(
+      lines
+        .filter((line) => line >= 1 && line <= doc.lines)
+        .sort((a, b) => a - b)
+        .map((line) =>
+          Decoration.line({ class: "cm-marked" }).range(doc.line(line).from),
+        ),
+    ),
+  );
 
 const CodeBlock = ({
   code,
-  highlightLines,
+  highlightLines = [],
   style,
 }: {
   code: string;
   highlightLines?: number[];
   style?: CSSProperties;
 }) => {
-  const c = useDeckColors();
-  const ref = useRef<HTMLPreElement>(null);
-  useFitCode(ref, code);
+  const theme = useTheme();
+  const text = code.replace(/\n$/, "");
+  const ref = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  useFitCode(ref, text);
+
+  const marked = highlightLines.join();
+  const extensions = useMemo(
+    () => [python(), showBlanks, markLines(highlightLines)],
+    [marked],
+  );
 
   // Bring the highlighted lines to the middle of the box
-  const first = highlightLines?.length ? Math.min(...highlightLines) : 0;
-  const last = highlightLines?.length ? Math.max(...highlightLines) : 0;
-  useEffect(() => {
-    const pre = ref.current;
-    const a = pre?.children[first - 1] as HTMLElement | undefined;
-    const b = pre?.children[last - 1] as HTMLElement | undefined;
-    if (!pre || !a || !b) {
+  const centerMarked = () => {
+    const box = ref.current;
+    const view = viewRef.current;
+    if (!box || !view || !highlightLines.length) {
       return;
     }
-    const middle = (a.offsetTop + b.offsetTop + b.offsetHeight) / 2;
-    pre.scrollTo({ top: middle - pre.clientHeight / 2, behavior: "smooth" });
-  }, [first, last]);
-  const lines = code.replace(/\n$/, "").split("\n");
+    const block = (line: number) =>
+      view.lineBlockAt(
+        view.state.doc.line(Math.min(line, view.state.doc.lines)).from,
+      );
+    const middle =
+      (block(Math.min(...highlightLines)).top +
+        block(Math.max(...highlightLines)).bottom) /
+      2;
+    box.scrollTo({ top: middle - box.clientHeight / 2, behavior: "smooth" });
+  };
+  useEffect(centerMarked, [marked]);
 
   return (
-    <StyledCode ref={ref} $c={c} style={style}>
-      {lines.map((l, i) => (
-        <StyledCodeLine key={i} $c={c} $hl={highlightLines?.includes(i + 1)}>
-          {l.length ? highlight(l, c) : " "}
-        </StyledCodeLine>
-      ))}
+    <StyledCode
+      ref={ref}
+      accent={theme.palette.primary}
+      border={lineColor(theme)}
+      roundness={theme.roundness}
+      style={style}
+    >
+      <CodeMirror
+        value={text}
+        theme={codeTheme(theme)}
+        extensions={extensions}
+        basicSetup={false}
+        editable={false}
+        onCreateEditor={(view) => {
+          viewRef.current = view;
+          centerMarked();
+        }}
+      />
     </StyledCode>
   );
 };

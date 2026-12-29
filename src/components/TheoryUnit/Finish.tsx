@@ -1,9 +1,9 @@
 import React from "react";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import YoutubeVideo from "../Theory/YoutubeVideo";
-import { DeckColors, FinishSlide, UnitSummary } from "Types";
+import { FinishSlide, Theme, UnitSummary } from "Types";
 import { rich } from "./rich";
-import { useDeckColors } from "Utils";
+import { mutedColor, textColor, useTheme } from "Utils";
 import { Mark, TheoryButton, TheoryColumn, checkState } from "./Layout";
 import { StyledCheck, StyledChecks, StyledMuted } from "./Layout.styles";
 import {
@@ -20,26 +20,26 @@ import {
 const Ring = ({
   value,
   label,
-  c,
+  theme,
 }: {
   value: number;
   label: string;
-  c: DeckColors;
+  theme: Theme;
 }) => {
   const r = 42;
   const length = 2 * Math.PI * r;
   return (
     <StyledRing viewBox="0 0 100 100">
-      <StyledRingTrack $c={c} cx="50" cy="50" r={r} />
+      <StyledRingTrack altBg={theme.palette.bgLight} cx="50" cy="50" r={r} />
       <StyledRingFill
-        $c={c}
+        accent={theme.palette.primary}
         cx="50"
         cy="50"
         r={r}
         strokeDasharray={length}
         strokeDashoffset={length * (1 - value)}
       />
-      <StyledRingLabel $c={c} x="50" y="56">
+      <StyledRingLabel color={textColor(theme)} x="50" y="56">
         {label}
       </StyledRingLabel>
     </StyledRing>
@@ -55,7 +55,7 @@ const Finish = ({
   summary: UnitSummary;
   openExercise?: (id: string) => void;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
   const passed = summary.challenges.filter((ch) => ch.passed).length;
   const parts = [
     summary.seen / summary.total,
@@ -71,19 +71,32 @@ const Finish = ({
     <StyledFinish>
       <TheoryColumn>
         {slide.text && (
-          <StyledMuted $c={c} $size={1.1}>
+          <StyledMuted soft={mutedColor(theme)} $size={1.1}>
             {rich(slide.text)}
           </StyledMuted>
         )}
         <StyledScoreRow>
-          <Ring value={overall} label={`${Math.round(overall * 100)}%`} c={c} />
+          <Ring
+            value={overall}
+            label={`${Math.round(overall * 100)}%`}
+            theme={theme}
+          />
           <StyledChecks $size={0.95}>
-            <StyledCheck $c={c} $state={checkState(allSeen)}>
+            <StyledCheck
+              color={textColor(theme)}
+              soft={mutedColor(theme)}
+              $state={checkState(allSeen)}
+            >
               <Mark state={checkState(allSeen)} />
               Slides seen {summary.seen} / {summary.total}
             </StyledCheck>
             {summary.challenges.map((ch, i) => (
-              <StyledCheck key={i} $c={c} $state={checkState(ch.passed)}>
+              <StyledCheck
+                key={i}
+                color={textColor(theme)}
+                soft={mutedColor(theme)}
+                $state={checkState(ch.passed)}
+              >
                 <Mark state={checkState(ch.passed)} />
                 <span>
                   Challenge <b>{rich(ch.title)}</b>
@@ -91,7 +104,11 @@ const Finish = ({
               </StyledCheck>
             ))}
             {summary.quiz && (
-              <StyledCheck $c={c} $state={checkState(quizOk)}>
+              <StyledCheck
+                color={textColor(theme)}
+                soft={mutedColor(theme)}
+                $state={checkState(quizOk)}
+              >
                 <Mark state={checkState(quizOk)} />
                 Quiz {summary.quiz.score} / {summary.quiz.total}
               </StyledCheck>
@@ -111,7 +128,7 @@ const Finish = ({
         )}
       </TheoryColumn>
       {slide.video && (
-        <StyledVideo $c={c}>
+        <StyledVideo roundness={theme.roundness}>
           <YoutubeVideo id={slide.video} title="" />
         </StyledVideo>
       )}

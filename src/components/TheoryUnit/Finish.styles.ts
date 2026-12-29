@@ -1,10 +1,5 @@
 import styled, { keyframes } from "styled-components";
-import { DeckColors } from "Types";
 import { EASE, StyledColumn, StyledRow } from "./Layout.styles";
-
-interface ColorProps {
-  $c: DeckColors;
-}
 
 const fill = keyframes`
   from {
@@ -39,26 +34,42 @@ export const StyledRing = styled.svg`
   }
 `;
 
-export const StyledRingTrack = styled.circle<ColorProps>`
-  stroke: ${(p) => p.$c.surface2};
+interface StyledRingTrackProps {
+  altBg?: string;
+}
+
+export const StyledRingTrack = styled.circle<StyledRingTrackProps>`
+  stroke: ${(p) => p.altBg};
 `;
 
-export const StyledRingFill = styled.circle<ColorProps>`
-  stroke: ${(p) => p.$c.accent};
+interface StyledRingFillProps {
+  accent?: string;
+}
+
+export const StyledRingFill = styled.circle<StyledRingFillProps>`
+  stroke: ${(p) => p.accent};
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
   animation: ${fill} 1.2s 0.3s ${EASE} both;
 `;
 
-export const StyledRingLabel = styled.text<ColorProps>`
-  fill: ${(p) => p.$c.text};
+interface StyledRingLabelProps {
+  color?: string;
+}
+
+export const StyledRingLabel = styled.text<StyledRingLabelProps>`
+  fill: ${(p) => p.color};
   font-size: 20px;
   font-weight: 700;
   text-anchor: middle;
 `;
 
-export const StyledVideo = styled(StyledColumn)<ColorProps>`
+interface StyledVideoProps {
+  roundness?: number;
+}
+
+export const StyledVideo = styled(StyledColumn)<StyledVideoProps>`
   align-self: stretch;
   justify-content: center;
 
@@ -67,6 +78,6 @@ export const StyledVideo = styled(StyledColumn)<ColorProps>`
     aspect-ratio: 16 / 9;
     height: auto;
     border: 0;
-    border-radius: ${(p) => p.$c.roundness}px;
+    border-radius: ${(p) => p.roundness}px;
   }
 `;

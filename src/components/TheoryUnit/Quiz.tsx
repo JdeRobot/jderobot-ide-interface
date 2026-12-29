@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Question } from "Types";
 import { rich } from "./rich";
-import { useDeckColors } from "Utils";
+import { lineColor, mutedColor, textColor, tint, useTheme } from "Utils";
 import { TheoryButton } from "./Layout";
 import {
-  Answer,
   StyledLetter,
   StyledOption,
   StyledOptions,
@@ -17,6 +16,8 @@ import {
   StyledWhy,
 } from "./Quiz.styles";
 
+type Answer = "right" | "wrong" | null;
+
 const Quiz = ({
   questions,
   onFinish,
@@ -24,7 +25,7 @@ const Quiz = ({
   questions: Question[];
   onFinish?: (score: number) => void;
 }) => {
-  const c = useDeckColors();
+  const theme = useTheme();
   const [current, setCurrent] = useState(0);
   const [picked, setPicked] = useState<(number | null)[]>(
     questions.map(() => null),
@@ -58,6 +59,13 @@ const Quiz = ({
   const optionAnswer = (i: number): Answer =>
     chosen !== null && i === q.answer ? "right" : chosen === i ? "wrong" : null;
 
+  const answerColor = (answer: Answer) =>
+    answer === "right"
+      ? theme.palette.success
+      : answer === "wrong"
+        ? theme.palette.error
+        : undefined;
+
   return (
     <StyledQuiz>
       <StyledQuizHeader>
@@ -65,18 +73,23 @@ const Quiz = ({
           {questions.map((_, i) => (
             <StyledScoreDot
               key={i}
-              $c={c}
-              $answer={answerOf(i)}
+              accent={theme.palette.primary}
+              border={lineColor(theme)}
+              color={answerColor(answerOf(i))}
               $current={i === current}
               onClick={() => setCurrent(i)}
             />
           ))}
         </StyledScore>
-        <StyledTag $c={c}>
+        <StyledTag active={theme.palette.success} soft={mutedColor(theme)}>
           Question {current + 1} / {questions.length}
         </StyledTag>
         {finished && (
-          <StyledTag $c={c} $ok>
+          <StyledTag
+            active={theme.palette.success}
+            soft={mutedColor(theme)}
+            $ok
+          >
             Score {score} / {questions.length}
           </StyledTag>
         )}
@@ -85,23 +98,42 @@ const Quiz = ({
       <StyledQuestion>{rich(q.q)}</StyledQuestion>
 
       <StyledOptions>
-        {q.options.map((o, i) => (
-          <StyledOption
-            key={i}
-            $c={c}
-            $answer={optionAnswer(i)}
-            disabled={chosen !== null}
-            onClick={() => choose(i)}
-          >
-            <StyledLetter $c={c} $answer={optionAnswer(i)}>
-              {String.fromCharCode(65 + i)}
-            </StyledLetter>
-            <span>{rich(o)}</span>
-          </StyledOption>
-        ))}
+        {q.options.map((o, i) => {
+          const result = answerColor(optionAnswer(i));
+          const letter = result ?? theme.palette.secondary;
+          return (
+            <StyledOption
+              key={i}
+              accent={theme.palette.primary}
+              bg={
+                result
+                  ? tint(result, 12, theme.palette.bgLight)
+                  : theme.palette.bgLight
+              }
+              border={result ?? lineColor(theme)}
+              color={textColor(theme)}
+              roundness={theme.roundness}
+              disabled={chosen !== null}
+              onClick={() => choose(i)}
+            >
+              <StyledLetter
+                bg={letter}
+                color={textColor(theme, letter)}
+                roundness={theme.roundness}
+              >
+                {String.fromCharCode(65 + i)}
+              </StyledLetter>
+              <span>{rich(o)}</span>
+            </StyledOption>
+          );
+        })}
       </StyledOptions>
 
-      {chosen !== null && <StyledWhy $c={c}>{rich(q.why)}</StyledWhy>}
+      {chosen !== null && (
+        <StyledWhy accent={theme.palette.primary} soft={mutedColor(theme)}>
+          {rich(q.why)}
+        </StyledWhy>
+      )}
 
       {chosen !== null && current < questions.length - 1 && (
         <div>

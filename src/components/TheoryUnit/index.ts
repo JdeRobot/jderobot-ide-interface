@@ -21,9 +21,6 @@ export {
   TheoryColumn,
   TheoryFill,
   TheoryFragment,
-  TheoryMeter,
   TheoryMuted,
   TheoryRow,
-  TheorySim,
-  TheorySimBar,
 } from "./Layout";

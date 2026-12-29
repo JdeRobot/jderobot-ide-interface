@@ -1,9 +1,4 @@
 import styled from "styled-components";
-import { DeckColors } from "Types";
-
-interface ColorProps {
-  $c: DeckColors;
-}
 
 export const StyledFigure = styled.figure`
   margin: 0;
@@ -30,35 +25,57 @@ export const StyledFrame = styled.img<{ $on: boolean }>`
   transition: opacity 0.4s ease;
 `;
 
-export const StyledCaption = styled.figcaption<ColorProps>`
+interface StyledCaptionProps {
+  soft?: string;
+}
+
+export const StyledCaption = styled.figcaption<StyledCaptionProps>`
   font-size: 0.8em;
-  color: ${(p) => p.$c.muted};
+  color: ${(p) => p.soft};
   text-align: center;
   display: flex;
   justify-content: center;
   gap: 1.2em;
 `;
 
-export const StyledPlot = styled.svg<ColorProps>`
+interface StyledPlotProps {
+  altBg?: string;
+  border?: string;
+  roundness?: number;
+}
+
+export const StyledPlot = styled.svg<StyledPlotProps>`
   flex: 1;
   min-height: 0;
   width: 100%;
-  background: ${(p) => p.$c.code.bg};
-  border: 1px solid ${(p) => p.$c.line};
-  border-radius: ${(p) => p.$c.roundness}px;
+  background: ${(p) => p.altBg};
+  border: 1px solid ${(p) => p.border};
+  border-radius: ${(p) => p.roundness}px;
 `;
 
-export const StyledAxis = styled.line<ColorProps>`
-  stroke: ${(p) => p.$c.line};
+interface StyledAxisProps {
+  border?: string;
+}
+
+export const StyledAxis = styled.line<StyledAxisProps>`
+  stroke: ${(p) => p.border};
   stroke-width: 1.5;
 `;
 
-export const StyledTarget = styled.line<ColorProps>`
-  stroke: ${(p) => p.$c.muted};
+interface StyledTargetProps {
+  soft?: string;
+}
+
+export const StyledTarget = styled.line<StyledTargetProps>`
+  stroke: ${(p) => p.soft};
   stroke-dasharray: 6 6;
 `;
 
-export const StyledTick = styled.text<ColorProps>`
-  fill: ${(p) => p.$c.muted};
+interface StyledTickProps {
+  soft?: string;
+}
+
+export const StyledTick = styled.text<StyledTickProps>`
+  fill: ${(p) => p.soft};
   font-size: 12px;
 `;

@@ -1,9 +1,4 @@
 import styled, { css, keyframes } from "styled-components";
-import { DeckColors } from "Types";
-
-interface ColorProps {
-  $c: DeckColors;
-}
 
 export const MONO = `"JetBrains Mono", Consolas, monospace`;
 export const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
@@ -116,28 +111,51 @@ export const StyledFragment = styled.div<{ $on: boolean }>`
   ${(p) => fragment(p.$on)}
 `;
 
+interface StyledAccentProps {
+  accent?: string;
+}
+
 // Doubled so it wins over the text colour of the points
-export const StyledAccent = styled.span<ColorProps>`
+export const StyledAccent = styled.span<StyledAccentProps>`
   && {
-    color: ${(p) => p.$c.accent};
+    color: ${(p) => p.accent};
   }
 `;
 
-export const StyledMuted = styled.p<ColorProps & { $size?: number }>`
-  color: ${(p) => p.$c.muted};
+interface StyledMutedProps {
+  soft?: string;
+  $size?: number;
+}
+
+export const StyledMuted = styled.p<StyledMutedProps>`
+  color: ${(p) => p.soft};
   font-size: ${(p) => p.$size ?? 0.8}em;
 `;
 
-export const StyledCard = styled.div<ColorProps>`
-  border-left: 3px solid ${(p) => p.$c.accent};
+interface StyledCardProps {
+  accent?: string;
+}
+
+export const StyledCard = styled.div<StyledCardProps>`
+  border-left: 3px solid ${(p) => p.accent};
   padding: 0.2em 0 0.2em 0.9em;
 `;
 
 export type ButtonVariant = "default" | "primary" | "icon" | "cta";
 
-export const StyledButton = styled.button<
-  ColorProps & { $variant: ButtonVariant }
->`
+interface StyledButtonProps {
+  accent?: string;
+  accentText?: string;
+  altBg?: string;
+  border?: string;
+  color?: string;
+  hover?: string;
+  roundness?: number;
+  soft?: string;
+  $variant: ButtonVariant;
+}
+
+export const StyledButton = styled.button<StyledButtonProps>`
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -153,36 +171,32 @@ export const StyledButton = styled.button<
       : p.$variant === "cta"
         ? "0.7em 1.3em"
         : "0.35em 0.9em"};
-  border-radius: ${(p) => p.$c.roundness}px;
-  border: 1px solid ${(p) => p.$c.line};
+  border-radius: ${(p) => p.roundness}px;
+  border: 1px solid ${(p) => p.border};
   background: transparent;
-  color: ${(p) => p.$c.text};
+  color: ${(p) => p.color};
 
   ${(p) =>
     (p.$variant === "primary" || p.$variant === "cta") &&
     css`
-      background: ${p.$c.accent};
-      border-color: ${p.$c.accent};
-      color: ${p.$c.onAccent};
+      background: ${p.accent};
+      border-color: ${p.accent};
+      color: ${p.accentText};
       font-weight: 600;
     `}
 
   &:hover:not(:disabled) {
     background: ${(p) =>
-      p.$variant === "primary" || p.$variant === "cta"
-        ? p.$c.accent2
-        : p.$c.surface2};
+      p.$variant === "primary" || p.$variant === "cta" ? p.hover : p.altBg};
     border-color: ${(p) =>
-      p.$variant === "primary" || p.$variant === "cta"
-        ? p.$c.accent2
-        : p.$c.line};
+      p.$variant === "primary" || p.$variant === "cta" ? p.hover : p.border};
   }
 
   /* Disabled buttons change colour instead of fading their text */
   &:disabled {
-    background: ${(p) => p.$c.surface2};
-    border-color: ${(p) => p.$c.line};
-    color: ${(p) => p.$c.muted};
+    background: ${(p) => p.altBg};
+    border-color: ${(p) => p.border};
+    color: ${(p) => p.soft};
     cursor: default;
   }
 
@@ -193,68 +207,6 @@ export const StyledButton = styled.button<
   & small {
     font-size: 0.8em;
     font-variant-numeric: tabular-nums;
-  }
-`;
-
-// Interactive simulations drawn by the units
-
-export const StyledSim = styled.div<ColorProps>`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
-  min-height: 0;
-
-  & canvas {
-    width: 100%;
-    border-radius: ${(p) => p.$c.roundness}px;
-    display: block;
-  }
-`;
-
-export const StyledSimBar = styled.div<ColorProps>`
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-  font-size: 0.8em;
-  color: ${(p) => p.$c.muted};
-
-  & button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25em;
-    appearance: none;
-    border: 1px solid ${(p) => p.$c.line};
-    background: transparent;
-    color: ${(p) => p.$c.text};
-    border-radius: ${(p) => p.$c.roundness}px;
-    padding: 0.25em 0.7em;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  & button:hover {
-    background: ${(p) => p.$c.surface2};
-  }
-
-  & button svg {
-    font-size: 1.2em;
-  }
-`;
-
-export const StyledMeter = styled.div<ColorProps & { $value: number }>`
-  flex: 1;
-  height: 4px;
-  background: ${(p) => p.$c.line};
-  border-radius: 2px;
-  overflow: hidden;
-
-  &::after {
-    content: "";
-    display: block;
-    height: 100%;
-    width: ${(p) => Math.max(0, Math.min(1, p.$value)) * 100}%;
-    background: ${(p) => p.$c.accent};
-    transition: width 0.3s;
   }
 `;
 
@@ -272,18 +224,31 @@ export const StyledChecks = styled.ul<{ $size?: number }>`
   font-size: ${(p) => p.$size ?? 0.85}em;
 `;
 
-export const StyledCheck = styled.li<ColorProps & { $state: CheckState }>`
+interface StyledCheckProps {
+  color?: string;
+  soft?: string;
+  $state: CheckState;
+}
+
+export const StyledCheck = styled.li<StyledCheckProps>`
   display: flex;
   gap: 0.6em;
   align-items: baseline;
-  color: ${(p) => (p.$state === "ok" ? p.$c.text : p.$c.muted)};
+  color: ${(p) => (p.$state === "ok" ? p.color : p.soft)};
 `;
 
-export const StyledMark = styled.span<ColorProps & { $state: CheckState }>`
+interface StyledMarkProps {
+  active?: string;
+  err?: string;
+  soft?: string;
+  $state: CheckState;
+}
+
+export const StyledMark = styled.span<StyledMarkProps>`
   flex: 0 0 1.2em;
   display: inline-flex;
   color: ${(p) =>
-    p.$state === "ok" ? p.$c.ok : p.$state === "bad" ? p.$c.bad : p.$c.muted};
+    p.$state === "ok" ? p.active : p.$state === "bad" ? p.err : p.soft};
 
   & svg {
     font-size: 1.2em;

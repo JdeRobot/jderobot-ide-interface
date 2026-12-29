@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import { contrastSelector, useDeckColors, useTheme } from "Utils";
+import { contrastSelector, textColor, useTheme } from "Utils";
 import { Layout, LiveData, TheoryUnit, UnitSummary } from "Types";
 import { MenuButton, MenuButtonStroke } from "../Button";
 import { StyledButtonsContainer } from "../ButtonsContainer";
@@ -49,7 +49,6 @@ const TheoryDeck = ({
   layout?: Layout;
 }) => {
   const theme = useTheme();
-  const c = useDeckColors();
   const iconColor = contrastSelector(
     theme.palette.text,
     theme.palette.darkText,
@@ -140,7 +139,11 @@ const TheoryDeck = ({
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const tag = (e.target as HTMLElement).tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") {
+    if (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      (e.target as HTMLElement).isContentEditable
+    ) {
       return;
     }
     if (e.key === "ArrowRight" || e.key === "PageDown") {
@@ -213,17 +216,25 @@ const TheoryDeck = ({
         layout={layout}
         style={{ gridArea: "content" }}
       >
-        <StyledDeck $c={c} tabIndex={0} onKeyDown={onKeyDown}>
+        <StyledDeck
+          bg={theme.palette.bg}
+          color={textColor(theme)}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+        >
           <StyledStageWrap>
             <StyledStage>
               <StyledSlide
                 key={slide}
-                $c={c}
+                accent={theme.palette.primary}
+                altBg={theme.palette.bgLight}
                 $back={back}
                 $hero={current.type === "title"}
               >
                 {current.kicker && current.type === "title" && (
-                  <StyledKicker $c={c}>{current.kicker}</StyledKicker>
+                  <StyledKicker accent={theme.palette.primary}>
+                    {current.kicker}
+                  </StyledKicker>
                 )}
                 <SlideView
                   slide={current}
@@ -242,7 +253,13 @@ const TheoryDeck = ({
               </StyledSlide>
               {!atEnd && (
                 <StyledNextBar key={`${slide}-${step}`}>
-                  <StyledNext $c={c} onClick={next}>
+                  <StyledNext
+                    accent={theme.palette.primary}
+                    accentText={textColor(theme, theme.palette.primary)}
+                    hover={theme.palette.secondary}
+                    roundness={theme.roundness}
+                    onClick={next}
+                  >
                     <StyledNextText>
                       {step >= steps - 1 && current.type !== "title" && (
                         <small>Next</small>

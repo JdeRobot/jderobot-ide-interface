@@ -2,7 +2,7 @@ import React, { CSSProperties, ReactNode } from "react";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
-import { useDeckColors } from "Utils";
+import { lineColor, mutedColor, textColor, useTheme } from "Utils";
 import {
   ButtonVariant,
   CheckState,
@@ -13,11 +13,8 @@ import {
   StyledFill,
   StyledFragment,
   StyledMark,
-  StyledMeter,
   StyledMuted,
   StyledRow,
-  StyledSim,
-  StyledSimBar,
 } from "./Layout.styles";
 
 // Building blocks of a slide, for the units that draw their own content
@@ -55,22 +52,27 @@ export const TheoryFragment = ({
   <StyledFragment $on={on}>{children}</StyledFragment>
 );
 
-export const TheoryAccent = ({ children }: Children) => (
-  <StyledAccent $c={useDeckColors()}>{children}</StyledAccent>
-);
+export const TheoryAccent = ({ children }: Children) => {
+  const theme = useTheme();
+  return <StyledAccent accent={theme.palette.primary}>{children}</StyledAccent>;
+};
 
 export const TheoryMuted = ({
   size,
   children,
-}: Children & { size?: number }) => (
-  <StyledMuted $c={useDeckColors()} $size={size}>
-    {children}
-  </StyledMuted>
-);
+}: Children & { size?: number }) => {
+  const theme = useTheme();
+  return (
+    <StyledMuted soft={mutedColor(theme)} $size={size}>
+      {children}
+    </StyledMuted>
+  );
+};
 
-export const TheoryCard = ({ children }: Children) => (
-  <StyledCard $c={useDeckColors()}>{children}</StyledCard>
-);
+export const TheoryCard = ({ children }: Children) => {
+  const theme = useTheme();
+  return <StyledCard accent={theme.palette.primary}>{children}</StyledCard>;
+};
 
 export const TheoryButton = ({
   variant = "default",
@@ -78,55 +80,46 @@ export const TheoryButton = ({
   ...props
 }: Children & {
   variant?: ButtonVariant;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <StyledButton $c={useDeckColors()} $variant={variant} {...props}>
-    {children}
-  </StyledButton>
-);
-
-// Box of an interactive simulation with its bar of controls below. Both take
-// a className so units can extend them with styled()
-export const TheorySim = React.forwardRef<
-  HTMLDivElement,
-  Children & { height?: CSSProperties["height"]; className?: string }
->(({ height, className, children }, ref) => (
-  <StyledSim
-    ref={ref}
-    className={className}
-    $c={useDeckColors()}
-    style={{ height }}
-  >
-    {children}
-  </StyledSim>
-));
-TheorySim.displayName = "TheorySim";
-
-export const TheorySimBar = ({
-  className,
-  children,
-}: Children & { className?: string }) => (
-  <StyledSimBar className={className} $c={useDeckColors()}>
-    {children}
-  </StyledSimBar>
-);
-
-// Thin progress bar, value from 0 to 1
-export const TheoryMeter = ({ value }: { value: number }) => (
-  <StyledMeter $c={useDeckColors()} $value={value} />
-);
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) => {
+  const theme = useTheme();
+  return (
+    <StyledButton
+      accent={theme.palette.primary}
+      accentText={textColor(theme, theme.palette.primary)}
+      altBg={theme.palette.bgLight}
+      border={lineColor(theme)}
+      color={textColor(theme)}
+      hover={theme.palette.secondary}
+      roundness={theme.roundness}
+      soft={mutedColor(theme)}
+      $variant={variant}
+      {...props}
+    >
+      {children}
+    </StyledButton>
+  );
+};
 
 // State of a check with the icon set of the IDE
-export const Mark = ({ state }: { state: CheckState }) => (
-  <StyledMark $c={useDeckColors()} $state={state}>
-    {state === "ok" ? (
-      <CheckRoundedIcon />
-    ) : state === "bad" ? (
-      <CloseRoundedIcon />
-    ) : (
-      <RadioButtonUncheckedRoundedIcon />
-    )}
-  </StyledMark>
-);
+export const Mark = ({ state }: { state: CheckState }) => {
+  const theme = useTheme();
+  return (
+    <StyledMark
+      active={theme.palette.success}
+      err={theme.palette.error}
+      soft={mutedColor(theme)}
+      $state={state}
+    >
+      {state === "ok" ? (
+        <CheckRoundedIcon />
+      ) : state === "bad" ? (
+        <CloseRoundedIcon />
+      ) : (
+        <RadioButtonUncheckedRoundedIcon />
+      )}
+    </StyledMark>
+  );
+};
 
 export const checkState = (ok: boolean, failed?: boolean): CheckState =>
   ok ? "ok" : failed ? "bad" : "pending";
