@@ -4,7 +4,7 @@ import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import React, { useRef } from "react";
-import { codeTheme } from "../FileEditor/codeTheme";
+import { codeTheme } from "./codeTheme";
 import { lineColor, useTheme } from "Utils";
 import { nextBlank, selectBlankOnClick, showBlanks } from "./blanks";
 import { StyledEditor } from "./Code.styles";

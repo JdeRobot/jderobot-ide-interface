@@ -2,7 +2,7 @@ import { python } from "@codemirror/lang-python";
 import { Decoration, EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import React, { CSSProperties, useEffect, useMemo, useRef } from "react";
-import { codeTheme } from "../FileEditor/codeTheme";
+import { codeTheme } from "./codeTheme";
 import { lineColor, useTheme } from "Utils";
 import { showBlanks } from "./blanks";
 import { StyledCode } from "./Code.styles";
