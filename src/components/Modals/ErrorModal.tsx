@@ -105,7 +105,7 @@ const ErrorModal = () => {
     >
       <StyledModalContent id="bt-modal-contents">
         <StyledModalErrorTitlebar {...styledProps}>
-          <label htmlFor="actionName">{type_header}</label>
+          <span>{type_header}</span>
         </StyledModalErrorTitlebar>
         <ModalRow>
           <StyledModalErrorRow {...styledProps}>

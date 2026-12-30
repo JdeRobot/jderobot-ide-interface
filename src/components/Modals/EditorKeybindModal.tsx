@@ -37,7 +37,6 @@ const NewFolderModal = ({
     >
       <ModalTitlebar
         title="Editor Keyboard Shortcuts"
-        htmlFor="editor-keyboard-shortcuts"
         hasClose
         handleClose={() => {
           handleCancel(null);
