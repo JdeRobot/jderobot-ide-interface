@@ -113,7 +113,6 @@ const UploadModal = ({
     >
       <ModalTitlebar
         title="Upload"
-        htmlFor="uploadName"
         hasClose
         handleClose={(e: any) => {
           handleCancel(e);

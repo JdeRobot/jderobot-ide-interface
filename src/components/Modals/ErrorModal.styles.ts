@@ -175,7 +175,8 @@ export const StyledModalErrorTitlebar = styled.div<StyledModalErrorProps>`
   justify-items: center;
   align-items: center;
 
-  & label {
+  & label,
+  & span {
     ${handleVariantTitlebar}
     font-weight: 600;
     align-self: center;

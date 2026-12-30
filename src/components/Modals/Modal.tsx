@@ -108,7 +108,7 @@ export const ModalTitlebar = ({
   handleBack,
 }: {
   title: string;
-  htmlFor: string;
+  htmlFor?: string;
   hasClose: boolean;
   hasBack: boolean;
   handleClose: Function;
@@ -139,7 +139,7 @@ export const ModalTitlebar = ({
           htmlColor={text}
         />
       )}
-      <label htmlFor={htmlFor}>{title}</label>
+      {htmlFor ? <label htmlFor={htmlFor}>{title}</label> : <span>{title}</span>}
       {hasClose && (
         <StyledModalCloseButton
           id="close-modal"
@@ -584,10 +584,10 @@ export const ModalInputSelectIcon = ({
 
   return (
     <>
-      <StyledModalInputSelectorTitle htmlFor={id}>
+      <StyledModalInputSelectorTitle as="span" id={`${id}-title`}>
         {title}
       </StyledModalInputSelectorTitle>
-      <StyledModalInputSelector>
+      <StyledModalInputSelector role="radiogroup" aria-labelledby={`${id}-title`}>
         {entries.map((entry) => (
           <StyledModalSelectIcon
             hoverColor={theme.palette.secondary}

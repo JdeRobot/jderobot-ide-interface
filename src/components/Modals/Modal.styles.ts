@@ -60,7 +60,8 @@ export const StyledModalTitlebar = styled.div<StyledModalTitlebarProps>`
   justify-items: center;
   align-items: center;
 
-  & label {
+  & label,
+  & span {
     color: ${(p) =>
       contrastSelector(p.color, p.altColor, p.bg) ?? primaryColor};
     font-weight: 600;
