@@ -9,16 +9,20 @@ import SlideshowRoundedIcon from "@mui/icons-material/SlideshowRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
-import { contrastSelector, useTheme } from "Utils";
+import { textColor, useTheme } from "Utils";
 import { Slide, TheoryUnit } from "Types";
 import {
   StyledIndexDivider,
   StyledIndexItem,
-  StyledIndexList,
-  StyledIndexMenu,
-  StyledIndexPanel,
+  StyledIndexTitle,
   StyledIndexSection,
 } from "./TheoryIndex.styles";
+import {
+  StyledSidebarContainer,
+  StyledSidebarEntry,
+  StyledSidebarEntryMenu,
+} from "../Explorer/Explorer.styles";
+import { StyledSidebarEntryContainer } from "../Explorer/file_explorer/FileExplorer.styles";
 
 const ICONS: Record<Slide["type"], JSX.Element> = {
   title: <AutoStoriesRoundedIcon />,
@@ -52,7 +56,7 @@ const sections = (unit: TheoryUnit) => {
 };
 
 // Index of a theory unit: its sections and slides, what is done, and the
-// code file that Run executes
+// code file that Run executes. It shares the frame of the file explorer.
 const TheoryIndex = ({
   unit,
   slide,
@@ -72,16 +76,7 @@ const TheoryIndex = ({
   onCode: () => void;
 }) => {
   const theme = useTheme();
-  const menuText = contrastSelector(
-    theme.palette.text,
-    theme.palette.darkText,
-    theme.palette.primary,
-  );
-  const text = contrastSelector(
-    theme.palette.text,
-    theme.palette.darkText,
-    theme.palette.bg,
-  );
+  const text = textColor(theme);
   const item = {
     $color: text,
     $activeColor: theme.palette.bgLight,
@@ -108,40 +103,44 @@ const TheoryIndex = ({
   );
 
   return (
-    <StyledIndexPanel bgColor={theme.palette.primary}>
-      <StyledIndexMenu color={menuText}>
-        <MenuBookRoundedIcon />
-        Index
-      </StyledIndexMenu>
-      <StyledIndexList bgColor={theme.palette.bg}>
-        <StyledIndexItem
-          {...item}
-          $depth={0}
-          $active={codeOpen}
-          onClick={onCode}
-          title={`Open ${codeName} in the editor`}
-        >
-          <CodeRoundedIcon />
-          <label>{codeName}</label>
-        </StyledIndexItem>
-        <StyledIndexDivider bgColor={theme.palette.bgLight} />
-        {sections(unit).map((group) =>
-          group.slides.length === 1 ? (
-            slideItem(group.slides[0], 0)
-          ) : (
-            <React.Fragment key={`section-${group.slides[0]}`}>
-              <StyledIndexSection color={text}>
-                {group.slides.every((i) => done[i]) && (
-                  <CheckCircleRoundedIcon htmlColor={theme.palette.success} />
-                )}
-                {group.kicker}
-              </StyledIndexSection>
-              {group.slides.map((i) => slideItem(i, 1))}
-            </React.Fragment>
-          ),
-        )}
-      </StyledIndexList>
-    </StyledIndexPanel>
+    <StyledSidebarContainer>
+      <StyledSidebarEntry bgColor={theme.palette.primary}>
+        <StyledSidebarEntryMenu bgColor={theme.palette.primary}>
+          <StyledIndexTitle color={textColor(theme, theme.palette.primary)}>
+            <MenuBookRoundedIcon />
+            Index
+          </StyledIndexTitle>
+        </StyledSidebarEntryMenu>
+        <StyledSidebarEntryContainer bgColor={theme.palette.bg}>
+          <StyledIndexItem
+            {...item}
+            $depth={0}
+            $active={codeOpen}
+            onClick={onCode}
+            title={`Open ${codeName} in the editor`}
+          >
+            <CodeRoundedIcon />
+            <label>{codeName}</label>
+          </StyledIndexItem>
+          <StyledIndexDivider bgColor={theme.palette.bgLight} />
+          {sections(unit).map((group) =>
+            group.slides.length === 1 ? (
+              slideItem(group.slides[0], 0)
+            ) : (
+              <React.Fragment key={`section-${group.slides[0]}`}>
+                <StyledIndexSection color={text}>
+                  {group.slides.every((i) => done[i]) && (
+                    <CheckCircleRoundedIcon htmlColor={theme.palette.success} />
+                  )}
+                  {group.kicker}
+                </StyledIndexSection>
+                {group.slides.map((i) => slideItem(i, 1))}
+              </React.Fragment>
+            ),
+          )}
+        </StyledSidebarEntryContainer>
+      </StyledSidebarEntry>
+    </StyledSidebarContainer>
   );
 };
 

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { TheoryUnit } from "Types";
+import { TheoryUnit, UnitSummary } from "Types";
 
 // What the student did in a unit. It is a per browser convenience only.
 export interface UnitProgress {
@@ -12,8 +12,7 @@ export interface UnitProgress {
   active: number;
 }
 
-const key = (unit: TheoryUnit) => `ra-theory-${unit.id}`;
-export const codesKey = (unit: TheoryUnit) => `${key(unit)}-code`;
+export const storageKey = (unit: TheoryUnit) => `ra-theory-${unit.id}`;
 
 export const loadStored = (name: string) => {
   try {
@@ -32,7 +31,7 @@ export const store = (name: string, data: object) => {
 };
 
 const load = (unit: TheoryUnit): UnitProgress => {
-  const stored = loadStored(key(unit));
+  const stored = loadStored(storageKey(unit));
   return {
     slide: Math.min(stored.slide ?? 0, unit.slides.length - 1),
     step: stored.step ?? 0,
@@ -55,7 +54,7 @@ export const useUnitProgress = (unit: TheoryUnit) => {
         next.seen = next.seen[next.slide]
           ? next.seen
           : { ...next.seen, [next.slide]: true };
-        store(key(unit), next);
+        store(storageKey(unit), next);
         return next;
       }),
     [unit],
@@ -72,4 +71,24 @@ export const slideWorld = (unit: TheoryUnit, index: number) => {
     }
   }
   return undefined;
+};
+
+// What the finish slide tells about the unit
+export const unitSummary = (
+  unit: TheoryUnit,
+  { seen, done, scores }: UnitProgress,
+): UnitSummary => {
+  const quizIndex = unit.slides.findIndex((s) => s.type === "quiz");
+  const quiz = unit.slides[quizIndex];
+  return {
+    seen: Object.keys(seen).length,
+    total: unit.slides.length,
+    challenges: unit.slides.flatMap((s, i) =>
+      s.type === "challenge" ? [{ title: s.title, passed: !!done[i] }] : [],
+    ),
+    quiz:
+      quiz?.type === "quiz"
+        ? { score: scores[quizIndex] ?? 0, total: quiz.questions.length }
+        : null,
+  };
 };

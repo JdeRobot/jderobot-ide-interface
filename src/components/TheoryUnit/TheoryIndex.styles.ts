@@ -2,22 +2,9 @@ import styled from "styled-components";
 
 const primaryColor = "#666";
 
-// Same frame as the file explorer: a menu row over a rounded list
-
-export const StyledIndexPanel = styled.div<{ bgColor?: string }>`
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  background-color: ${(p) => p.bgColor ?? primaryColor};
-`;
-
-export const StyledIndexMenu = styled.div<{ color?: string }>`
+export const StyledIndexTitle = styled.div<{ color?: string }>`
   display: flex;
   align-items: center;
-  height: 32px;
-  min-height: 32px;
-  padding: 0 10px;
   gap: 6px;
   color: ${(p) => p.color ?? primaryColor};
   font-size: 0.85em;
@@ -27,19 +14,6 @@ export const StyledIndexMenu = styled.div<{ color?: string }>`
     height: 18px;
     width: 18px;
   }
-`;
-
-export const StyledIndexList = styled.div<{ bgColor?: string }>`
-  flex: 1 1 1px;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
-  border-radius: 0 20px 20px 0;
-  padding: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background-color: ${(p) => p.bgColor ?? primaryColor};
 `;
 
 interface StyledIndexItemProps {

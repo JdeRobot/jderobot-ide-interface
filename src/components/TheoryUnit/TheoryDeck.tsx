@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import { contrastSelector, textColor, useTheme } from "Utils";
-import { Layout, LiveData, TheoryUnit, UnitSummary } from "Types";
+import { textColor, useTheme } from "Utils";
+import { Layout, LiveData, TheoryUnit } from "Types";
 import { MenuButton, MenuButtonStroke } from "../Button";
 import { StyledButtonsContainer } from "../ButtonsContainer";
 import {
@@ -10,7 +10,8 @@ import {
   StyledSplashEditor,
 } from "../FileEditor/FileEditor.styles";
 import SlideView, { slideSteps } from "./SlideView";
-import { UnitProgress, codesKey, loadStored, store } from "./progress";
+import { useChallengeCodes } from "./challengeCodes";
+import { UnitProgress, unitSummary } from "./progress";
 import {
   StyledCounter,
   StyledDeck,
@@ -49,11 +50,7 @@ const TheoryDeck = ({
   layout?: Layout;
 }) => {
   const theme = useTheme();
-  const iconColor = contrastSelector(
-    theme.palette.text,
-    theme.palette.darkText,
-    theme.palette.primary,
-  );
+  const iconColor = textColor(theme, theme.palette.primary);
   const { slide, step, done, scores, seen } = progress;
 
   // Entering from the right or from the left depends on the last slide
@@ -66,41 +63,13 @@ const TheoryDeck = ({
     }
   }, [slide]);
 
-  // Each challenge keeps its own code. The code file holds the one of the
-  // challenge opened last, maybe changed in the standard editor since then
-  const [codes, setCodes] = useState<Record<number, string>>(() => {
-    const stored = loadStored(codesKey(unit)) as Record<number, string>;
-    const initial: Record<number, string> = {};
-    unit.slides.forEach((s, i) => {
-      if (s.type === "challenge") {
-        initial[i] = stored[i] ?? s.template;
-      }
-    });
-    if (progress.active >= 0 && code.trim()) {
-      initial[progress.active] = code;
-    }
-    store(codesKey(unit), initial);
-    return initial;
-  });
-
-  // Opening a challenge makes its code the one that Run executes
-  useEffect(() => {
-    if (unit.slides[slide].type === "challenge") {
-      if (progress.active !== slide) {
-        updateProgress({ active: slide });
-      }
-      if (codes[slide] !== code) {
-        onCodeChange(codes[slide]);
-      }
-    }
-  }, [slide]);
-
-  const changeCode = (value: string) => {
-    const next = { ...codes, [slide]: value };
-    setCodes(next);
-    store(codesKey(unit), next);
-    onCodeChange(value);
-  };
+  const { slideCode, changeCode } = useChallengeCodes(
+    unit,
+    progress,
+    updateProgress,
+    code,
+    onCodeChange,
+  );
 
   const markDone = (index: number) => {
     if (!done[index]) {
@@ -153,20 +122,6 @@ const TheoryDeck = ({
       e.preventDefault();
       previous();
     }
-  };
-
-  const quizIndex = unit.slides.findIndex((s) => s.type === "quiz");
-  const quiz = unit.slides[quizIndex];
-  const summary: UnitSummary = {
-    seen: Object.keys(seen).length,
-    total: unit.slides.length,
-    challenges: unit.slides.flatMap((s, i) =>
-      s.type === "challenge" ? [{ title: s.title, passed: !!done[i] }] : [],
-    ),
-    quiz:
-      quiz?.type === "quiz"
-        ? { score: scores[quizIndex] ?? 0, total: quiz.questions.length }
-        : null,
   };
 
   // Slides with a visual alternate its side
@@ -239,14 +194,14 @@ const TheoryDeck = ({
                 <SlideView
                   slide={current}
                   ctx={{ step, live }}
-                  code={codes[slide] ?? null}
+                  code={slideCode}
                   onCodeChange={changeCode}
                   onEdit={onOpenCode}
                   onPassed={() => markDone(slide)}
                   onScore={(score) =>
                     updateProgress({ scores: { ...scores, [slide]: score } })
                   }
-                  summary={summary}
+                  summary={unitSummary(unit, progress)}
                   openExercise={openExercise}
                   flip={withVisual % 2 === 1}
                 />

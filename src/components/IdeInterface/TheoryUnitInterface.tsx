@@ -1,5 +1,5 @@
 /* eslint-disable react/react-in-jsx-scope */
-import { JSX, useEffect, useRef, useState } from "react";
+import { JSX } from "react";
 import { Group, useDefaultLayout } from "react-resizable-panels";
 
 import { FileEditor, StatusBar } from "Components";
@@ -12,18 +12,12 @@ import {
   StatusBarComponents,
   TheoryUnit,
 } from "Types";
-import {
-  OptionsProvider,
-  publish,
-  subscribe,
-  unsubscribe,
-  useIDE,
-  useTheme,
-} from "Utils";
+import { OptionsProvider, useIDE, useTheme } from "Utils";
 import TheoryDeck from "../TheoryUnit/TheoryDeck";
 import TheoryIndex from "../TheoryUnit/TheoryIndex";
 import { useSlideWorld } from "../TheoryUnit/execution";
 import { useUnitProgress } from "../TheoryUnit/progress";
+import { useUnitCode } from "../TheoryUnit/unitCode";
 import { ViewersContainer } from "./IdeInterface";
 import {
   StyledHeadlessPanel,
@@ -48,17 +42,6 @@ interface TheoryUnitInterfaceProps {
   openExercise?: (id: string) => void;
 }
 
-// Waits for the open editor to save, the same request Run makes
-const saveOpenEditor = () =>
-  new Promise<void>((resolve) => {
-    const done = () => {
-      unsubscribe("autoSaveCompleted", done);
-      resolve();
-    };
-    subscribe("autoSaveCompleted", done);
-    publish("autoSave");
-  });
-
 // Layout of a theory unit: its index, the slides or the code, and the tools.
 // It goes inside an IdeProvider like IdeInterface.
 const TheoryUnitInterface = ({
@@ -76,16 +59,13 @@ const TheoryUnitInterface = ({
   const IDE = useIDE();
   const layout = IDE.layout.resource;
   const { progress, update } = useUnitProgress(unit);
-  const [codeOpen, setCodeOpen] = useState(false);
-  const codeOpenRef = useRef(false);
-  codeOpenRef.current = codeOpen;
-  // Content of the code file, undefined until it is read
-  const [code, setCode] = useState<string | undefined>(undefined);
-  const savedRef = useRef<string | undefined>(undefined);
-  const pendingRef = useRef<string | undefined>(undefined);
-  const timerRef = useRef<number | null>(null);
-  const userRef = useRef(IDE.user.resource);
-  userRef.current = IDE.user.resource;
+  const {
+    code,
+    change: changeCode,
+    open: codeOpen,
+    openEditor,
+    closeEditor,
+  } = useUnitCode(api, codeFile);
 
   useSlideWorld(unit, progress.slide);
 
@@ -100,79 +80,8 @@ const TheoryUnitInterface = ({
     storage: localStorage,
   });
 
-  const read = async () => {
-    const content: string = await api.file
-      .get(IDE.id, codeFile, userRef.current)
-      .catch(() => "");
-    savedRef.current = content;
-    setCode(content);
-  };
-
-  // Writes the code changed in the slides, only when it changed
-  const flush = async () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    const content = pendingRef.current;
-    pendingRef.current = undefined;
-    if (content === undefined || content === savedRef.current) {
-      return;
-    }
-    savedRef.current = content;
-    await api.file.save(IDE.id, codeFile, content, userRef.current);
-  };
-
-  const changeCode = (content: string) => {
-    setCode(content);
-    pendingRef.current = content;
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-    }
-    timerRef.current = window.setTimeout(flush, 1000);
-  };
-
-  useEffect(() => {
-    // Run executes the code file whatever is open
-    IDE.file.set(codeFile);
-
-    // While the slides are open they answer the save request of Run,
-    // the standard editor does it when it is open
-    const onAutoSave = async () => {
-      if (!codeOpenRef.current) {
-        await flush();
-        publish("autoSaveCompleted");
-      }
-    };
-    subscribe("autoSave", onAutoSave);
-    return () => {
-      unsubscribe("autoSave", onAutoSave);
-      flush();
-    };
-  }, []);
-
-  // The code belongs to the user, so it is read again when the user changes
-  useEffect(() => {
-    if (!codeOpenRef.current) {
-      read();
-    }
-  }, [IDE.user.resource]);
-
-  const openCode = async () => {
-    if (!codeOpen) {
-      await flush();
-      setCodeOpen(true);
-    }
-  };
-
   const openSlide = async (index: number) => {
-    if (codeOpen) {
-      // The slides pick up what was written in the editor
-      await saveOpenEditor();
-      setCode(undefined);
-      setCodeOpen(false);
-      await read();
-    }
+    await closeEditor();
     if (index !== progress.slide) {
       update({ slide: index, step: 0 });
     }
@@ -216,7 +125,7 @@ const TheoryUnitInterface = ({
               codeName={codeFile.name}
               codeOpen={codeOpen}
               onSlide={openSlide}
-              onCode={openCode}
+              onCode={openEditor}
             />
           </StyledHeadlessPanel>
           {Separator}
@@ -244,7 +153,7 @@ const TheoryUnitInterface = ({
                   updateProgress={update}
                   code={code}
                   onCodeChange={changeCode}
-                  onOpenCode={openCode}
+                  onOpenCode={openEditor}
                   live={live}
                   openExercise={openExercise}
                   layout={layout}
