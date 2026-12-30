@@ -1,3 +1,5 @@
+import { Theme } from "Types";
+
 const rgbToLuminance = (r: number, g: number, b: number) => {
   /* calculates perceived lightness using the sRGB Luma method 
   Luma = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255 */
@@ -36,3 +38,21 @@ export const contrastSelector = (
 
   return lightContrast > darkContrast ? light : dark;
 };
+
+// Colour mixed with transparency, for tinted backgrounds and borders
+export const tint = (
+  color: string | undefined,
+  percent: number,
+  base: string | undefined = "transparent",
+) => `color-mix(in srgb, ${color} ${percent}%, ${base})`;
+
+// Text over a background of the theme
+export const textColor = (theme: Theme, background = theme.palette.bg) =>
+  contrastSelector(theme.palette.text, theme.palette.darkText, background)!;
+
+// Secondary text and thin lines, softer than the text over the background
+export const mutedColor = (theme: Theme) =>
+  tint(textColor(theme), 60, theme.palette.bg);
+
+export const lineColor = (theme: Theme) =>
+  tint(textColor(theme), 20, theme.palette.bg);

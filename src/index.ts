@@ -2,10 +2,8 @@ import { IdeInterface } from "./components";
 export default IdeInterface;
 
 export { VncViewer, SSHConsole } from "./components";
-export { TheoryInterface } from "./components";
-export {
-  StyledStatusBarEntry,
-} from "./components";
+export { TheoryInterface, TheoryUnitInterface } from "./components";
+export { StyledStatusBarEntry } from "./components";
 export { ProgressBar } from "./components";
 export {
   Button,
@@ -45,6 +43,57 @@ export {
   FormulaSection,
 } from "./components";
 export {
+  StateDiagram,
+  CodeBlock,
+  frames,
+  livePlot,
+  isAllowed,
+  onlyMachineTransitions,
+  reportedValue,
+  reportsState,
+  runCheck,
+  transitionCount,
+  transitionWhen,
+  valueHolds,
+  Mark,
+  TheoryAccent,
+  TheoryButton,
+  TheoryCard,
+  TheoryColumn,
+  TheoryFill,
+  TheoryFragment,
+  TheoryMuted,
+  TheoryRow,
+} from "./components";
+export {
+  DiagramBox,
+  DiagramPulses,
+  DiagramWire,
+  draw,
+  dragger,
+  geometry,
+  LayersDiagram,
+  PlayButton,
+  random,
+  RestartButton,
+  StepperButtons,
+  TheoryCaption,
+  TheoryChoice,
+  TheoryDiagram,
+  TheoryInfo,
+  TheoryLegend,
+  TheoryMeter,
+  TheoryPane,
+  TheorySim,
+  TheorySimBar,
+  TheorySlider,
+  TheoryStage,
+  TheoryStages,
+  TheorySwatch,
+  useStage,
+  useStepper,
+} from "./components";
+export {
   ThemeProvider,
   useTheme,
   OptionsProvider,
@@ -52,8 +101,12 @@ export {
   ErrorProvider,
   useError,
   contrastSelector,
+  lineColor,
+  mutedColor,
+  textColor,
+  tint,
   IdeProvider,
-  useIDE
+  useIDE,
 } from "./utils";
 
 export type {
@@ -74,4 +127,25 @@ export type {
   CarouselData,
   TimelineComparisonEntry,
   TimelineEntry,
+  Check,
+  CheckResult,
+  DiagramLayer,
+  LiveData,
+  MachineEdge,
+  MachineState,
+  Point,
+  Polygon,
+  Pose,
+  Question,
+  Sample,
+  Slide,
+  SlideContext,
+  StageFrame,
+  StagePointer,
+  StateMachine,
+  TheoryUnit,
+  Transition,
+  UnitSummary,
+  Visual,
+  World,
 } from "./types";
